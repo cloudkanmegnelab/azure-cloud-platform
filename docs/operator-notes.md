@@ -14,7 +14,7 @@ retour à ~0 €. Principe : **détruire, pas arrêter** (une VM arrêtée factu
 C'est le substrat **k8s / cloud-native / CV** (complément de la prod always-on `shared-infra`).
 
 ## 2. Ce qui est scaffoldé (et ce qui manque)
-| Fait ✅ | Fichier |
+| Fait ✓ | Fichier |
 |---|---|
 | Décisions cadrage (5) | `docs/adr/0001-cadrage-decisions.md` |
 | Cluster AKS éphémère | `terraform/clusters/primary/{versions,variables,main}.tf` |
@@ -22,12 +22,12 @@ C'est le substrat **k8s / cloud-native / CV** (complément de la prod always-on 
 | Lifecycle (cluster-aware) | `scripts/{up,down,check-orphans}.sh` — `up.sh <cluster> <profile>` |
 | Plan directeur + ADRs | `docs/00-master-plan.md`, `docs/adr/0002..0004` |
 
-> ⚠️ **Migration en cours (étape 3) :** le `main.tf` actuel de `clusters/primary` = l'ancien design
+> Note — **Migration en cours (étape 3) :** le `main.tf` actuel de `clusters/primary` = l'ancien design
 > (1× B2s système + pool Spot). Il sera remplacé via `terraform/modules/aks` par le design
 > ADR-0003 (**pool plateforme on-demand 2× D2as_v5 + pool workload Spot 0→3**). Les deux seront
 > changés ensemble — pour l'instant les chemins ci-dessous sont à jour, pas encore le design des pools.
 
-| À faire 🔜 | Pourquoi |
+| À faire | Pourquoi |
 |---|---|
 | `terraform/foundation/` (state storage, Key Vault, budget — **permanent**, état séparé) | pour que `destroy` du cluster ne touche JAMAIS le permanent |
 | backend `azurerm` (state distant) sur le foundation | aujourd'hui état **local** (scaffold) |
@@ -52,7 +52,7 @@ C'est le substrat **k8s / cloud-native / CV** (complément de la prod always-on 
 ./scripts/up.sh primary plateforme     # terraform apply (crée le cluster) — ~5-10 min
 az aks get-credentials -g rg-aks-lab-primary -n aks-lab-primary --overwrite-existing   # kubeconfig (Entra)
 kubectl get nodes
-#   ... session : GitOps, labs, incident drill, démo ...
+# ... session : GitOps, labs, incident drill, démo ...
 ./scripts/down.sh primary               # dump données → terraform destroy (refuse si RG pas tagué layer=ephemeral) → ~0 €
 ./scripts/check-orphans.sh              # disques / IP publiques / MC_* / snapshots laissés
 ```
@@ -83,9 +83,9 @@ Free tier · B2s système · **Spot** app (budget calculé au prix *non*-Spot) �
 + `nightly-destroy`** ; les alertes budget ne font qu'avertir.
 
 ## 9. Statut
-- ✅ Scaffold : cluster Terraform (validé après le fix `network_data_plane` — **re-valider** : `cd terraform/clusters/primary && terraform validate`) + scripts lifecycle (cluster-aware) + décisions + docs/ADRs.
-- 🔜 Prochains : `foundation/` + state distant · workflows CI (§6) · Argo CD + workloads · groupe Entra `lab-admins`.
-- ⚠️ **Rien n'est appliqué** — aucun `terraform apply` lancé (coût actuel = 0 €).
+- ✓ Scaffold : cluster Terraform (validé après le fix `network_data_plane` — **re-valider** : `cd terraform/clusters/primary && terraform validate`) + scripts lifecycle (cluster-aware) + décisions + docs/ADRs.
+- Prochains : `foundation/` + state distant · workflows CI (§6) · Argo CD + workloads · groupe Entra `lab-admins`.
+- Note — **Rien n'est appliqué** — aucun `terraform apply` lancé (coût actuel = 0 €).
 
 ## 10. Pièges (gotchas)
 - **Portail Azure = exploration seulement.** On crée tout via Terraform (`terraform/clusters/primary`), jamais à la main

@@ -58,16 +58,16 @@ is free; you'll incur a charge for resources consumed by nodes."* So the free ti
 
 | Our resource | Free? | Note / monthly limit |
 |---|---|---|
-| AKS control plane (Free tier) | ✅ always free | nodes are charged separately |
-| Virtual Network / subnet / NSG | ✅ always free | 50 VNets |
-| Microsoft Entra ID (OIDC, groups, Workload Identity) | ✅ always free | 50,000 objects + SSO |
-| Azure Policy · Cost Management | ✅ free | — |
-| Azure Monitor (basic) | ✅ free allowance | we self-host Prom/Grafana; **Log Analytics stays OFF** (ingestion bills) |
-| Outbound bandwidth | ✅ **100 GB/mo** free | a lab stays well under — watch repeated large image pulls |
-| **Node VMs (D2as_v5 ×N)** | ❌ **never free** | the real per-session cost (~2–3 €); Spot cuts it |
-| **ACR Basic** | ❌ no free tier | ~5 €/mo — **the only always-on paid piece** (see lever below) |
-| Standard LB + public IP + managed OS disks | ❌ | per-session (ephemeral) ~0.5–0.8 € |
-| Azure DNS zone | ❌ | ~0.50 €/mo permanent |
+| AKS control plane (Free tier) | ✓ always free | nodes are charged separately |
+| Virtual Network / subnet / NSG | ✓ always free | 50 VNets |
+| Microsoft Entra ID (OIDC, groups, Workload Identity) | ✓ always free | 50,000 objects + SSO |
+| Azure Policy · Cost Management | ✓ free | — |
+| Azure Monitor (basic) | ✓ free allowance | we self-host Prom/Grafana; **Log Analytics stays OFF** (ingestion bills) |
+| Outbound bandwidth | ✓ **100 GB/mo** free | a lab stays well under — watch repeated large image pulls |
+| **Node VMs (D2as_v5 ×N)** | ✗ **never free** | the real per-session cost (~2–3 €); Spot cuts it |
+| **ACR Basic** | ✗ no free tier | ~5 €/mo — **the only always-on paid piece** (see lever below) |
+| Standard LB + public IP + managed OS disks | ✗ | per-session (ephemeral) ~0.5–0.8 € |
+| Azure DNS zone | ✗ | ~0.50 €/mo permanent |
 | Key Vault / Storage (tfstate) | ~free | per-operation / pennies |
 
 **Lever to ~€0 idle:** the permanent floor is ~90 % ACR → swapping **ACR → ghcr.io** (free) drops it

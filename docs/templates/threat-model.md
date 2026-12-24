@@ -1,7 +1,7 @@
 # Threat Model — <service / feature name>
 
 **Status:** Draft | Reviewed | Accepted · **Date:** <YYYY-MM-DD> · **Owner:** <@handle> ·
-**Profile:** 🏢 Enterprise | 🚀 Startup · **Delivery path:** B | C
+**Profile:**  Enterprise | Startup · **Delivery path:** B | C
 
 > Produced via the `threat-model` skill; implements `application-security.md` + the `bmad-compliance.md`
 > security gate. **Living doc — update on material architecture change.** Rule: every material threat →

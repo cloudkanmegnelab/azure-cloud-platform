@@ -61,7 +61,7 @@ Pulled when a task matches — they don't tax every session:
 
 The lab builds for two scenarios on the same platform; the profile sets *how much* rigor, not *whether*:
 
-| | 🏢 Enterprise — `ktayl` | 🚀 Startup — `retrieva` |
+| | Enterprise — `ktayl` | Startup — `retrieva` |
 |---|---|---|
 | Question | a correct, auditable, regulated IS | ship an AI product fast |
 | Architecture | modular-monolith-first | cloud-native, autoscale, canary |
