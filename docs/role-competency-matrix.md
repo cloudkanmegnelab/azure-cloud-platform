@@ -1,3 +1,7 @@
+---
+sidebar_position: 9
+---
+
 # Role Competency Matrix
 
 Proves the [learning roadmap](./learning-roadmap.md) covers every targeted role with ≥2 substantive

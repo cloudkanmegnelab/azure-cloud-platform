@@ -1,3 +1,7 @@
+---
+sidebar_position: 8
+---
+
 # Learning Roadmap — 12 lab-days/month, 8h each
 
 > Cadence = **12 lab-days/month, one 8h session/day (~96h), ongoing**. The S1–S12 table is
