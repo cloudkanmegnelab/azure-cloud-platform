@@ -11,6 +11,7 @@ deliberately conservative:
     not valid standalone YAML and must not be flagged.
   * FAIL-OPEN: if PyYAML isn't importable or anything is unexpected → exit 0.
 """
+
 import json
 import sys
 
@@ -18,7 +19,7 @@ import sys
 def main() -> None:
     try:
         data = json.load(sys.stdin)
-        path = ((data.get("tool_input") or {}).get("file_path") or "")
+        path = (data.get("tool_input") or {}).get("file_path") or ""
     except Exception:
         sys.exit(0)
 

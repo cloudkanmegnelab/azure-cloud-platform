@@ -14,6 +14,7 @@ Design (matches guard-bash.py): FAIL-OPEN on any error; FIRST-TOKEN dispatch so 
 counted; narrow (only genuinely-sensitive write ops). Only blocked ops are NOT logged, so the window
 reflects real ops and clears naturally once they age out -- it can't permanently wedge.
 """
+
 import json
 import os
 import re
@@ -22,8 +23,8 @@ import tempfile
 import time
 
 _SOURCE = ".claude/hooks/throttle-git.py"
-WINDOW = 180          # rolling window, seconds
-MAX_OPS = 5           # allow up to 5 sensitive ops / window; the 6th pauses (1 PR cycle = ~3)
+WINDOW = 180  # rolling window, seconds
+MAX_OPS = 5  # allow up to 5 sensitive ops / window; the 6th pauses (1 PR cycle = ~3)
 STATE = os.path.join(tempfile.gettempdir(), ".claude-git-throttle.log")
 
 SENSITIVE = [
@@ -78,7 +79,8 @@ def main() -> None:
                 f"(limit {MAX_OPS}). A rapid push/PR/merge burst SUSPENDED the owner's GitHub account "
                 f"before (feedback_throttle_git_automation). STOP: batch into fewer PRs, space merges "
                 f"out to human pace, and confirm with the owner before continuing. Wait for the window "
-                f"to clear (~{WINDOW}s) or have the owner run this op directly with `!`.\n")
+                f"to clear (~{WINDOW}s) or have the owner run this op directly with `!`.\n"
+            )
             sys.exit(2)
         recent.append(now)
         with open(STATE, "w") as f:

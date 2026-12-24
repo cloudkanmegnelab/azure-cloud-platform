@@ -14,6 +14,7 @@ What it blocks + why (each maps to a rule in ../rules):
      DEPLOYMENT CONFIG ONLY (ADR-0005 / conventions.md) -- app source lives in the product's own repo
      (retrieva-app, ktayl-core, ...). `.ts` is NOT guarded (website/ is a legit Docusaurus TS site).
 """
+
 import json
 import os
 import re
@@ -22,7 +23,10 @@ import sys
 _SOURCE = ".claude/hooks/guard-write.py"
 
 SECRET_PATTERNS = [
-    (re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----"), "a PRIVATE KEY"),
+    (
+        re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----"),
+        "a PRIVATE KEY",
+    ),
     (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "an AWS access key id"),
     (re.compile(r"\bhv[sb]\.[A-Za-z0-9_-]{20,}"), "a Vault token"),
     (re.compile(r"\bghp_[A-Za-z0-9]{36}\b"), "a GitHub personal access token"),
@@ -37,8 +41,17 @@ PATH_GIT = re.compile(r"(^|/)\.git/")
 _PROJECT_DIR = os.environ.get("CLAUDE_PROJECT_DIR", "")
 # This repo holds deployment config, not app source. Only these dirs may hold tooling code here.
 _CODE_EXT = (".py", ".go")
-_CODE_ALLOWED_PREFIXES = ("scripts/", ".claude/", ".github/", "terraform/", "platform/",
-                          "workloads/", "gitops/", "website/", "docs/")
+_CODE_ALLOWED_PREFIXES = (
+    "scripts/",
+    ".claude/",
+    ".github/",
+    "terraform/",
+    "platform/",
+    "workloads/",
+    "gitops/",
+    "website/",
+    "docs/",
+)
 
 
 def repo_rel(path: str) -> str:
@@ -49,7 +62,7 @@ def repo_rel(path: str) -> str:
     if _PROJECT_DIR:
         root = _PROJECT_DIR.rstrip("/") + "/"
         if p.startswith(root):
-            p = p[len(root):]
+            p = p[len(root) :]
         elif os.path.isabs(p):
             return ""
     return p.lstrip("/")
@@ -63,10 +76,10 @@ def block(msg: str) -> None:
 def incoming_text(tool_input: dict) -> str:
     chunks = []
     if isinstance(tool_input.get("content"), str):
-        chunks.append(tool_input["content"])            # Write
+        chunks.append(tool_input["content"])  # Write
     if isinstance(tool_input.get("new_string"), str):
-        chunks.append(tool_input["new_string"])          # Edit
-    for e in tool_input.get("edits", []) or []:           # MultiEdit
+        chunks.append(tool_input["new_string"])  # Edit
+    for e in tool_input.get("edits", []) or []:  # MultiEdit
         if isinstance(e, dict) and isinstance(e.get("new_string"), str):
             chunks.append(e["new_string"])
     return "\n".join(chunks)
@@ -83,23 +96,33 @@ def main() -> None:
         if PATH_GIT.search(path):
             block("Refusing to write under .git/.")
         if path.rstrip("/").split("/")[-1] == "CLAUDE.md":
-            block("CLAUDE.md must NEVER live in a committed repo. Put durable context in "
-                  ".claude/rules/*.md or AGENTS.md instead.")
+            block(
+                "CLAUDE.md must NEVER live in a committed repo. Put durable context in "
+                ".claude/rules/*.md or AGENTS.md instead."
+            )
 
         rel = repo_rel(path)
         is_creation = bool(path) and not os.path.exists(path)
-        if rel and is_creation and rel.endswith(_CODE_EXT) \
-                and not rel.startswith(_CODE_ALLOWED_PREFIXES):
-            block("azure-cloud-platform is DEPLOYMENT CONFIG ONLY (ADR-0005) -- application source "
-                  f"(a {os.path.splitext(rel)[1]} file) belongs in the product's OWN repo "
-                  "(retrieva-app, ktayl-core, ...). Only scripts/, .claude/, .github/ and the IaC/"
-                  "platform dirs may hold tooling code here.")
+        if (
+            rel
+            and is_creation
+            and rel.endswith(_CODE_EXT)
+            and not rel.startswith(_CODE_ALLOWED_PREFIXES)
+        ):
+            block(
+                "azure-cloud-platform is DEPLOYMENT CONFIG ONLY (ADR-0005) -- application source "
+                f"(a {os.path.splitext(rel)[1]} file) belongs in the product's OWN repo "
+                "(retrieva-app, ktayl-core, ...). Only scripts/, .claude/, .github/ and the IaC/"
+                "platform dirs may hold tooling code here."
+            )
 
         text = incoming_text(ti)
         for pat, label in SECRET_PATTERNS:
             if pat.search(text):
-                block(f"Refusing to write {label} into a file. Secrets go to Key Vault -> ESO "
-                      f"(ExternalSecret) or CI OIDC -- never committed content (cloud-ops.md).")
+                block(
+                    f"Refusing to write {label} into a file. Secrets go to Key Vault -> ESO "
+                    f"(ExternalSecret) or CI OIDC -- never committed content (cloud-ops.md)."
+                )
     except SystemExit:
         raise
     except Exception:

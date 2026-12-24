@@ -26,6 +26,7 @@ What it blocks + why (each maps to a rule in ../rules):
   8. piping a network fetch straight into a shell (`curl ... | sh`) -- supply-chain.
   9. `git add ... CLAUDE.md` -- CLAUDE.md must NEVER be committed (durable context goes in .claude/).
 """
+
 import json
 import re
 import sys
@@ -52,7 +53,8 @@ def segments(command: str):
 
 # require an -r/-f flag, then a *standalone* catastrophic target (root, home, cwd, parent).
 DANGEROUS_RM_TARGET = re.compile(
-    r"\brm\b(?=.*\s-\w*[rf]\w*\b).*\s(/\*|/|~/|~|\$HOME|\.\.|\.)(\s|$)")
+    r"\brm\b(?=.*\s-\w*[rf]\w*\b).*\s(/\*|/|~/|~|\$HOME|\.\.|\.)(\s|$)"
+)
 FORCE = re.compile(r"(?:^|\s)(?:-f|--force)(?:\s|$)")
 MAINISH = re.compile(r"\b(main|master)\b")
 CURL_PIPE_SH = re.compile(r"\b(?:curl|wget)\b[^|]*\|\s*(?:sudo\s+)?(?:bash|sh|zsh)\b")
@@ -74,58 +76,88 @@ UP_SH = re.compile(r"\bup\.sh\b")
 def check(cmd: str) -> None:
     # whole-command pattern (spans a pipe)
     if CURL_PIPE_SH.search(cmd):
-        block("Piping a network fetch into a shell is forbidden (supply-chain). "
-              "Download, inspect, then run.")
+        block(
+            "Piping a network fetch into a shell is forbidden (supply-chain). "
+            "Download, inspect, then run."
+        )
 
     for first, seg in segments(cmd):
         if first == "rm" and DANGEROUS_RM_TARGET.search(seg):
-            block("`rm -rf` of a root/home/parent path is irreversible and refused. "
-                  "Delete a specific subpath instead.")
+            block(
+                "`rm -rf` of a root/home/parent path is irreversible and refused. "
+                "Delete a specific subpath instead."
+            )
         if first == "git":
-            if re.match(r"^git\s+push\b", seg) and FORCE.search(seg) and MAINISH.search(seg):
-                block("Force-pushing to main/master is refused -- trunk is protected "
-                      "(branch strategy). Open a PR from a feature branch.")
+            if (
+                re.match(r"^git\s+push\b", seg)
+                and FORCE.search(seg)
+                and MAINISH.search(seg)
+            ):
+                block(
+                    "Force-pushing to main/master is refused -- trunk is protected "
+                    "(branch strategy). Open a PR from a feature branch."
+                )
             if GIT_ADD_CLAUDEMD.search(seg):
-                block("CLAUDE.md must NEVER be committed. Put durable context in "
-                      ".claude/rules/*.md or AGENTS.md instead.")
+                block(
+                    "CLAUDE.md must NEVER be committed. Put durable context in "
+                    ".claude/rules/*.md or AGENTS.md instead."
+                )
         if first == "az":
             if AZ_GROUP_DELETE.search(seg) and FOUNDATION_RG.search(seg):
-                block("Refusing to delete a PERMANENT foundation RG (rg-platform-* / rg-ai-tokens). "
-                      "Foundation is sacred (cloud-ops.md). Cluster teardown is `./scripts/down.sh`, "
-                      "which only destroys RGs tagged layer=ephemeral.")
+                block(
+                    "Refusing to delete a PERMANENT foundation RG (rg-platform-* / rg-ai-tokens). "
+                    "Foundation is sacred (cloud-ops.md). Cluster teardown is `./scripts/down.sh`, "
+                    "which only destroys RGs tagged layer=ephemeral."
+                )
             if AZ_AKS_DELETE.search(seg):
-                block("`az aks delete` is refused -- cluster teardown goes through `./scripts/down.sh` "
-                      "(dumps data first, verifies the ephemeral tag, sweeps orphans). An ad-hoc "
-                      "delete leaks the MC_* node RG + disks/IPs.")
+                block(
+                    "`az aks delete` is refused -- cluster teardown goes through `./scripts/down.sh` "
+                    "(dumps data first, verifies the ephemeral tag, sweeps orphans). An ad-hoc "
+                    "delete leaks the MC_* node RG + disks/IPs."
+                )
             if AZ_BILLABLE_CREATE.search(seg):
-                block("Creating billable Azure infra (`az aks|group|vm create`) is refused for the AGENT. "
-                      "Everything is created by Terraform and a session is the owner's call "
-                      "(cloud-ops.md: portal/CLI = read-only; no spend until a session is chosen). "
-                      "The owner starts a session with `./scripts/up.sh` directly, e.g. via `!`.")
+                block(
+                    "Creating billable Azure infra (`az aks|group|vm create`) is refused for the AGENT. "
+                    "Everything is created by Terraform and a session is the owner's call "
+                    "(cloud-ops.md: portal/CLI = read-only; no spend until a session is chosen). "
+                    "The owner starts a session with `./scripts/up.sh` directly, e.g. via `!`."
+                )
         if first == "terraform":
             if TF_DESTROY.search(seg):
                 if FOUNDATION_RG.search(seg):
-                    block("Refusing `terraform destroy` touching the permanent foundation. "
-                          "The foundation survives every session (cloud-ops.md).")
-                block("Raw `terraform destroy` is refused -- route cluster teardown through "
-                      "`./scripts/down.sh primary` (it dumps data first and verifies layer=ephemeral). "
-                      "If this is the documented exception, the owner runs it directly, outside the agent.")
+                    block(
+                        "Refusing `terraform destroy` touching the permanent foundation. "
+                        "The foundation survives every session (cloud-ops.md)."
+                    )
+                block(
+                    "Raw `terraform destroy` is refused -- route cluster teardown through "
+                    "`./scripts/down.sh primary` (it dumps data first and verifies layer=ephemeral). "
+                    "If this is the documented exception, the owner runs it directly, outside the agent."
+                )
             if TF_APPLY.search(seg):
-                block("`terraform apply` is refused for the AGENT -- it starts BILLABLE infra. The rule "
-                      "is 'no terraform apply without the owner; cost stays EUR0 until a session is "
-                      "chosen' (cloud-ops.md / agent-finops.md). The owner runs "
-                      "`./scripts/up.sh <cluster> <profile>` (or the apply) directly, e.g. via `!`.")
+                block(
+                    "`terraform apply` is refused for the AGENT -- it starts BILLABLE infra. The rule "
+                    "is 'no terraform apply without the owner; cost stays EUR0 until a session is "
+                    "chosen' (cloud-ops.md / agent-finops.md). The owner runs "
+                    "`./scripts/up.sh <cluster> <profile>` (or the apply) directly, e.g. via `!`."
+                )
         if (first == "up.sh") or (first in ("bash", "sh", "zsh") and UP_SH.search(seg)):
-            block("`up.sh` starts a BILLABLE session and is refused for the AGENT (cloud-ops.md: a "
-                  "session is the owner's call; EUR0 until chosen). The owner runs "
-                  "`./scripts/up.sh <cluster> <profile>` directly, e.g. via `!`. `down.sh` / "
-                  "`check-orphans.sh` are NOT blocked -- teardown is encouraged.")
+            block(
+                "`up.sh` starts a BILLABLE session and is refused for the AGENT (cloud-ops.md: a "
+                "session is the owner's call; EUR0 until chosen). The owner runs "
+                "`./scripts/up.sh <cluster> <profile>` directly, e.g. via `!`. `down.sh` / "
+                "`check-orphans.sh` are NOT blocked -- teardown is encouraged."
+            )
         if first == "kubectl" and KUBECTL_NS_DEL.search(seg):
-            block("`kubectl delete namespace` is refused (catastrophic). Namespaces are "
-                  "GitOps-managed; remove via the manifest + a PR.")
+            block(
+                "`kubectl delete namespace` is refused (catastrophic). Namespaces are "
+                "GitOps-managed; remove via the manifest + a PR."
+            )
         if first == "argocd" and ARGOCD_MUT.search(seg):
-            block("Manual ArgoCD mutation is refused. Deploys move via a Git change -> Argo CD "
-                  "auto-sync, never a manual sync/rollback/patch/set (GitOps discipline).")
+            block(
+                "Manual ArgoCD mutation is refused. Deploys move via a Git change -> Argo CD "
+                "auto-sync, never a manual sync/rollback/patch/set (GitOps discipline)."
+            )
         if first == "ssh":
             q = re.search(r'"([^"]*)"|\'([^\']*)\'', seg)
             if q:
@@ -134,7 +166,9 @@ def check(cmd: str) -> None:
                     if ifirst == "rm" and DANGEROUS_RM_TARGET.search(iseg):
                         block("`rm -rf` of a root/home path over ssh is refused.")
                     if ifirst == "kubectl" and KUBECTL_NS_DEL.search(iseg):
-                        block("`kubectl delete namespace` over ssh is refused (catastrophic).")
+                        block(
+                            "`kubectl delete namespace` over ssh is refused (catastrophic)."
+                        )
 
 
 def main() -> None:
