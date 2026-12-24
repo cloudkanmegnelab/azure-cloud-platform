@@ -1,9 +1,12 @@
-name: Update architecture diagrams
+name: Check architecture diagrams
 
-# Regenerate the diagrams-as-code posters and open a bot PR if the rendered output
-# drifted from the source. NOT a hard gate — Graphviz output isn't byte-identical
-# across `dot` versions, so a strict check flakes. Merge the first bot refresh once
-# to make CI's render canonical, then it converges.
+# Soft drift-check for the diagrams-as-code posters. The org disables workflow
+# write permissions (read-only GITHUB_TOKEN), so this cannot open a PR or push —
+# instead it regenerates, and if the committed render drifted from the source it
+# WARNS + uploads the fresh render as an artifact for a human to commit. It does
+# NOT hard-fail on drift (Graphviz output isn't byte-identical across `dot`
+# versions → a strict gate flakes). It DOES fail on a local-path leak in the SVG
+# (deterministic + important: a leak breaks GitHub Pages).
 
 on:
   push:
@@ -11,18 +14,20 @@ on:
     paths:
       - 'docs/diagrams/**'
       - '.github/workflows/update-architecture-diagrams.yml'
+  pull_request:
+    paths:
+      - 'docs/diagrams/**'
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
-  group: update-architecture-diagrams
+  group: check-architecture-diagrams-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  regenerate:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,17 +48,25 @@ jobs:
         run: |
           python ktayl_is_container.py
           python embed_svg.py ../../website/static/img/architecture/ktayl_is_container.svg
-          echo "local-path leaks:" && grep -c '/Users/\|/home/' ../../website/static/img/architecture/ktayl_is_container.svg || true
 
-      - name: Open a PR if the render drifted
-        uses: peter-evans/create-pull-request@v6
+      - name: Fail on local-path leak (deterministic, breaks Pages)
+        run: |
+          leaks=$(grep -c '/Users/\|/home/\|/github/home' website/static/img/architecture/ktayl_is_container.svg || true)
+          echo "local-path leaks: $leaks"
+          if [ "$leaks" -ne 0 ]; then echo "::error::SVG leaks local paths — run embed_svg.py"; exit 1; fi
+
+      - name: Warn + upload fresh render if drifted (soft, no auto-commit)
+        run: |
+          if ! git diff --quiet -- website/static/img/architecture/; then
+            echo "::warning::Committed architecture render drifted from source — download the artifact and commit it (cd docs/diagrams && make generate)."
+            git --no-pager diff --stat -- website/static/img/architecture/
+          else
+            echo "No drift — committed render matches the source."
+          fi
+
+      - name: Upload regenerated poster
+        uses: actions/upload-artifact@v4
         with:
-          commit-message: 'docs(diagrams): regenerate ktayl IS cohesion poster'
-          title: 'docs(diagrams): refresh architecture poster'
-          body: |
-            Automated regeneration of the architecture diagrams-as-code output.
-            The source (`docs/diagrams/ktayl_is_container.py`) changed; this PR
-            syncs the rendered PNG + SVG under `website/static/img/architecture/`.
-          branch: bot/architecture-diagrams
-          delete-branch: true
-          add-paths: website/static/img/architecture/
+          name: architecture-poster
+          path: website/static/img/architecture/ktayl_is_container.*
+          if-no-files-found: error
