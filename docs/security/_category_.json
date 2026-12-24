@@ -1,2 +1,9 @@
-{ "label": "Security", "position": 6, "collapsed": true,
-  "link": { "type": "doc", "id": "security/posture" } }
+{
+  "label": "\ud83d\udd12 Security",
+  "position": 6,
+  "collapsed": true,
+  "link": {
+    "type": "doc",
+    "id": "security/posture"
+  }
+}
