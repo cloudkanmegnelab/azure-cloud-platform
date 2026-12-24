@@ -1,0 +1,59 @@
+name: Security & Quality Gates
+
+# Enforces the commit gate (pre-commit — the single source of truth) + IaC security on every PR, so a
+# local `git commit --no-verify` bypass cannot reach main (.claude/rules/pre-commit.md).
+#
+# SCOPE: this repo is IaC + deployment config + docs (ADR-0005). App-code gates (dependency/licence
+# audit, SAST, axe a11y) are enforced in the APP repos (retrieva-app / ktayl-core) as they onboard —
+# not here, because this repo holds no application source.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    name: pre-commit (same hook set as local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # terraform + tflint so the terraform_fmt / terraform_tflint hooks run identically to local
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - uses: terraform-linters/setup-tflint@v4
+      - uses: pre-commit/action@v3.0.1
+
+  iac-security:
+    name: IaC security (Trivy misconfig, HIGH/CRITICAL)
+    runs-on: ubuntu-latest
+    # OBSERVE MODE (2026-12-24): non-blocking while we baseline findings on the existing IaC. The scan
+    # runs + reports on every PR but does NOT fail it yet. RATCHET TO BLOCKING once the baseline is clean:
+    # delete `continue-on-error` (keep `exit-code: "1"`). Same "introduce a scanner non-blocking first"
+    # pattern as the deferred markdownlint.
+    continue-on-error: true
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      # Authenticate to ghcr so Trivy's DB pull (ghcr.io/aquasecurity/trivy-db) is not anonymous-rate-
+      # limited on the hosted runner — the cause of the earlier setup failure.
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Trivy config scan
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
