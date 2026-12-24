@@ -1,0 +1,59 @@
+name: Update architecture diagrams
+
+# Regenerate the diagrams-as-code posters and open a bot PR if the rendered output
+# drifted from the source. NOT a hard gate — Graphviz output isn't byte-identical
+# across `dot` versions, so a strict check flakes. Merge the first bot refresh once
+# to make CI's render canonical, then it converges.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/diagrams/**'
+      - '.github/workflows/update-architecture-diagrams.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-architecture-diagrams
+  cancel-in-progress: true
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Graphviz (system dep)
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install diagram deps
+        working-directory: docs/diagrams
+        run: pip install -r requirements.txt
+
+      - name: Regenerate + self-contain the SVG
+        working-directory: docs/diagrams
+        run: |
+          python ktayl_is_container.py
+          python embed_svg.py ../../website/static/img/architecture/ktayl_is_container.svg
+          echo "local-path leaks:" && grep -c '/Users/\|/home/' ../../website/static/img/architecture/ktayl_is_container.svg || true
+
+      - name: Open a PR if the render drifted
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: 'docs(diagrams): regenerate ktayl IS cohesion poster'
+          title: 'docs(diagrams): refresh architecture poster'
+          body: |
+            Automated regeneration of the architecture diagrams-as-code output.
+            The source (`docs/diagrams/ktayl_is_container.py`) changed; this PR
+            syncs the rendered PNG + SVG under `website/static/img/architecture/`.
+          branch: bot/architecture-diagrams
+          delete-branch: true
+          add-paths: website/static/img/architecture/
