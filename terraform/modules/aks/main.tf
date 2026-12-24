@@ -50,6 +50,17 @@ resource "azurerm_kubernetes_cluster" "this" {
     pod_cidr            = "10.244.0.0/16"
   }
 
+  # API-server access (ADR-0007). Empty list = PUBLIC API (default lab; €0-idle, authenticated by Entra
+  # — not anonymous). In a `--private` hardening session, set `authorized_ip_ranges` to the owner + the
+  # self-hosted-runner IPs → restricts the API, clearing Trivy AZU-0041. Flag-gated so the default plan is
+  # unchanged (no block emitted when the list is empty).
+  dynamic "api_server_access_profile" {
+    for_each = length(var.authorized_ip_ranges) > 0 ? [1] : []
+    content {
+      authorized_ip_ranges = var.authorized_ip_ranges
+    }
+  }
+
   # Entra-integrated RBAC; local admin accounts off (identity is the perimeter).
   azure_active_directory_role_based_access_control {
     azure_rbac_enabled     = true
