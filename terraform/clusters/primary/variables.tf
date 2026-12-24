@@ -29,6 +29,13 @@ variable "ttl_hours" {
   default = 8
 }
 
+# AKS API authorized IP CIDRs. Empty = public API (default lab). In a `--private` session, up.sh computes
+# the owner IP (curl ifconfig.me) and passes TF_VAR_authorized_ip_ranges=["x.x.x.x/32"] → clears AZU-0041.
+variable "authorized_ip_ranges" {
+  type    = list(string)
+  default = []
+}
+
 # --- sizing (set per profile tfvars) ---
 variable "platform_vm_size" {
   type    = string

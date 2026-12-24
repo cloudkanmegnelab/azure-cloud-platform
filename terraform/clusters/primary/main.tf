@@ -47,6 +47,8 @@ module "aks" {
   workload_max_count   = var.workload_max_count
   enable_fallback_pool = var.enable_fallback_pool
   os_disk_size_gb      = var.os_disk_size_gb
+
+  authorized_ip_ranges = var.authorized_ip_ranges # [] = public API (default); set in a --private session (ADR-0007)
 }
 
 output "cluster_name" {

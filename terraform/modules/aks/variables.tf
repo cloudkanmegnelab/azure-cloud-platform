@@ -21,6 +21,13 @@ variable "admin_group_object_ids" {
   default = []
 }
 
+# AKS API-server authorized IP ranges (CIDRs). Empty = public API (default lab, Entra-authenticated).
+# Set in a `--private` session (owner + runner IPs) to clear Trivy AZU-0041. See docs/adr/0007.
+variable "authorized_ip_ranges" {
+  type    = list(string)
+  default = []
+}
+
 # --- platform pool (on-demand; hosts Argo/Traefik/ESO/cert-manager/Kyverno/Prometheus/Grafana) ---
 variable "platform_vm_size" {
   type    = string
