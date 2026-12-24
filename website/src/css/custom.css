@@ -1,23 +1,142 @@
-/* Green palette — portfolio docs site. */
+/* ============================================================================
+   Azure Cloud Platform — docs theme. Vivid azure-blue + amber accent, Inter type,
+   styled tables/cards/admonitions/sidebar. Replaces the flat default-green look.
+   ============================================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
 :root {
-  --ifm-color-primary: #2e7d32;
-  --ifm-color-primary-dark: #296e2d;
-  --ifm-color-primary-darker: #27682a;
-  --ifm-color-primary-darkest: #205523;
-  --ifm-color-primary-light: #338c37;
-  --ifm-color-primary-lighter: #35923a;
-  --ifm-color-primary-lightest: #3ca041;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  /* primary ramp — azure blue (blue-600 family) */
+  --ifm-color-primary: #2563eb;
+  --ifm-color-primary-dark: #1d4ed8;
+  --ifm-color-primary-darker: #1e40af;
+  --ifm-color-primary-darkest: #1e3a8a;
+  --ifm-color-primary-light: #3b82f6;
+  --ifm-color-primary-lighter: #60a5fa;
+  --ifm-color-primary-lightest: #93c5fd;
+
+  /* accent (amber) + the brand gradient used for titles/tables/navbar edge */
+  --acp-accent: #f59e0b;
+  --acp-accent-soft: #fde68a;
+  --acp-gradient: linear-gradient(95deg, #2563eb 0%, #06b6d4 55%, #22c55e 100%);
+
+  --ifm-font-family-base: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ifm-font-family-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ifm-code-font-size: 92%;
+  --ifm-heading-font-weight: 700;
+  --ifm-global-radius: 0.6rem;
+  --ifm-background-surface-color: #f7f9fc;
+  --ifm-navbar-background-color: rgba(255, 255, 255, 0.82);
+  --ifm-toc-border-color: transparent;
+  --docusaurus-highlighted-code-line-bg: rgba(37, 99, 235, 0.12);
 }
 
 [data-theme='dark'] {
-  --ifm-color-primary: #4caf50;
-  --ifm-color-primary-dark: #43a047;
-  --ifm-color-primary-darker: #3d9440;
-  --ifm-color-primary-darkest: #2e7d32;
-  --ifm-color-primary-light: #5cb85f;
-  --ifm-color-primary-lighter: #66bd69;
-  --ifm-color-primary-lightest: #80c883;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  --ifm-color-primary: #60a5fa;
+  --ifm-color-primary-dark: #3b82f6;
+  --ifm-color-primary-darker: #2563eb;
+  --ifm-color-primary-darkest: #1d4ed8;
+  --ifm-color-primary-light: #93c5fd;
+  --ifm-color-primary-lighter: #bfdbfe;
+  --ifm-color-primary-lightest: #dbeafe;
+
+  --acp-accent: #fbbf24;
+  --ifm-background-color: #0b1220;
+  --ifm-background-surface-color: #111a2e;
+  --ifm-navbar-background-color: rgba(11, 18, 32, 0.82);
+  --docusaurus-highlighted-code-line-bg: rgba(96, 165, 250, 0.18);
 }
+
+/* ---- navbar: glassy, colored bottom edge -------------------------------- */
+.navbar {
+  backdrop-filter: saturate(160%) blur(10px);
+  border-bottom: 2px solid transparent;
+  border-image: var(--acp-gradient) 1;
+  box-shadow: 0 1px 12px rgba(2, 20, 60, 0.06);
+}
+.navbar__title { font-weight: 800; letter-spacing: -0.01em; }
+
+/* ---- page title: gradient, confident ------------------------------------ */
+.markdown > h1:first-child,
+article header h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: var(--acp-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.markdown h2 {
+  font-weight: 700;
+  border-bottom: 2px solid var(--ifm-color-primary-lightest);
+  padding-bottom: 0.25rem;
+}
+[data-theme='dark'] .markdown h2 { border-bottom-color: rgba(96, 165, 250, 0.3); }
+.markdown h3 { color: var(--ifm-color-primary-darker); }
+[data-theme='dark'] .markdown h3 { color: var(--ifm-color-primary-light); }
+
+/* ---- links -------------------------------------------------------------- */
+.markdown a { font-weight: 500; text-decoration: none; }
+.markdown a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- tables: these docs are table-heavy -> make them pop ----------------- */
+.markdown table {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: var(--ifm-global-radius);
+  box-shadow: 0 1px 10px rgba(2, 20, 60, 0.07);
+  border: 1px solid var(--ifm-color-emphasis-200);
+}
+.markdown table thead { background: var(--acp-gradient); }
+.markdown table thead th {
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  letter-spacing: 0.01em;
+}
+.markdown table tbody tr:nth-child(2n) { background: var(--ifm-background-surface-color); }
+.markdown table tbody tr:hover { background: rgba(37, 99, 235, 0.07); }
+.markdown table td, .markdown table th { border-color: var(--ifm-color-emphasis-200); }
+
+/* ---- code --------------------------------------------------------------- */
+.markdown code { border: 1px solid var(--ifm-color-emphasis-200); border-radius: 0.4rem; }
+div[class*='codeBlockContainer'] { border-radius: var(--ifm-global-radius); box-shadow: 0 2px 14px rgba(2, 20, 60, 0.1); }
+
+/* ---- admonitions: brighter left bar + tint ------------------------------ */
+.theme-admonition {
+  border-radius: var(--ifm-global-radius);
+  border-left-width: 5px;
+  box-shadow: 0 1px 8px rgba(2, 20, 60, 0.05);
+}
+
+/* ---- sidebar: colored active state + hover ------------------------------ */
+.menu__link { border-radius: 0.5rem; transition: background 0.15s ease, color 0.15s ease; }
+.menu__link:hover { background: rgba(37, 99, 235, 0.08); }
+.menu__link--active:not(.menu__link--sublist) {
+  background: rgba(37, 99, 235, 0.12);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--ifm-color-primary);
+}
+.menu__list-item-collapsible .menu__link { font-weight: 600; }
+
+/* ---- cards (generated-index / card lists): lift + accent top border ------ */
+.card {
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-top: 3px solid var(--ifm-color-primary);
+  border-radius: var(--ifm-global-radius);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(2, 20, 60, 0.14); }
+
+/* ---- pagination buttons ------------------------------------------------- */
+.pagination-nav__link {
+  border-radius: var(--ifm-global-radius);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pagination-nav__link:hover { border-color: var(--ifm-color-primary); box-shadow: 0 4px 16px rgba(37, 99, 235, 0.15); }
+
+/* ---- hr subtlety -------------------------------------------------------- */
+hr { border: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--ifm-color-emphasis-300), transparent); }
