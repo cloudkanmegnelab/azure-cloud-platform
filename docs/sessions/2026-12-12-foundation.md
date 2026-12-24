@@ -5,7 +5,7 @@ sidebar_position: 1
 
 # Session log — bootstrap + foundation (first real apply)
 
-**Date:** 2026-12-12 · **Mode:** Guidé / pair · **Roadmap:** S1–S2 · **Result:** ✅ permanent base live.
+**Date:** 2026-12-12 · **Mode:** Guidé / pair · **Roadmap:** S1–S2 · **Result:** ✓ permanent base live.
 
 This is the execution-as-teaching record for the first real `apply`. Reproduction steps are in
 [one-time-setup](../runbooks/one-time-setup.md); this log captures *what actually happened* +

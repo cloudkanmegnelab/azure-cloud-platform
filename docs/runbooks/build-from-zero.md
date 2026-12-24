@@ -92,7 +92,7 @@ terraform apply
 > - **AAD backend 403** → the blob data-plane role above (subscription Owner = control-plane only).
 > - **Budget threshold must be a whole number** → use integer % (e.g. `67/83/100`, not `66.67`).
 > - **Log Analytics / Container Insights / Defender** are deliberately **OFF** — ingestion silently
->   eats the budget.
+> eats the budget.
 
 ## 4. Wire CI (OIDC) + delegate DNS
 

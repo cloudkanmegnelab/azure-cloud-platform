@@ -46,24 +46,20 @@
   --docusaurus-highlighted-code-line-bg: rgba(96, 165, 250, 0.18);
 }
 
-/* ---- navbar: glassy, colored bottom edge -------------------------------- */
+/* ---- navbar: clean, subtle divider -------------------------------------- */
 .navbar {
   backdrop-filter: saturate(160%) blur(10px);
-  border-bottom: 2px solid transparent;
-  border-image: var(--acp-gradient) 1;
-  box-shadow: 0 1px 12px rgba(2, 20, 60, 0.06);
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  box-shadow: 0 1px 10px rgba(2, 20, 60, 0.05);
 }
-.navbar__title { font-weight: 800; letter-spacing: -0.01em; }
+.navbar__title { font-weight: 700; letter-spacing: -0.01em; }
 
-/* ---- page title: gradient, confident ------------------------------------ */
+/* ---- page title: solid, confident --------------------------------------- */
 .markdown > h1:first-child,
 article header h1 {
   font-weight: 800;
   letter-spacing: -0.02em;
-  background: var(--acp-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--ifm-heading-color);
 }
 .markdown h2 {
   font-weight: 700;
@@ -89,12 +85,12 @@ article header h1 {
   box-shadow: 0 1px 10px rgba(2, 20, 60, 0.07);
   border: 1px solid var(--ifm-color-emphasis-200);
 }
-.markdown table thead { background: var(--acp-gradient); }
 .markdown table thead th {
-  color: #fff;
-  font-weight: 600;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-heading-color);
+  font-weight: 700;
   border: none;
-  letter-spacing: 0.01em;
+  border-bottom: 2px solid var(--ifm-color-primary);
 }
 .markdown table tbody tr:nth-child(2n) { background: var(--ifm-background-surface-color); }
 .markdown table tbody tr:hover { background: rgba(37, 99, 235, 0.07); }
