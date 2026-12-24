@@ -1,3 +1,7 @@
+---
+sidebar_position: 11
+---
+
 # Reuse Playbook — lift this for future projects, tasks & jobs
 
 The whole point: this lab is a **reusable template + a set of patterns you can explain in interviews**.

@@ -1,3 +1,7 @@
+---
+sidebar_position: 2
+---
+
 # Playbook — Azure Cloud Platform (ephemeral AKS lab)
 
 > **The one page you open to operate the lab.** Index + the daily loop + checklists. Deep detail is

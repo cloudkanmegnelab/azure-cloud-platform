@@ -1,3 +1,7 @@
+---
+sidebar_position: 10
+---
+
 # Operator Notes — azure-cloud-platform (ephemeral AKS lab)
 
 > **Ta référence perso pour opérer / débugger / étendre + monter la pipeline** — avec ou sans agent.
