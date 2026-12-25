@@ -115,21 +115,51 @@ writes an idempotent **SharePoint ticket**. Employees triage in **Power Apps**, 
 assignment + **approval** workflows (e.g. claim-payment authorisation thresholds) + Teams/Outlook
 notifications, and **Power BI** reports operations **and compliance-SLA** KPIs.
 
-```
-Insurance shared mailboxes (claims@ submissions@ complaints@ dpo@ broker@ renewals@ …)
-    │ Microsoft Graph API (delegated → app-only, access-policy-scoped)
-    ▼
-Python FastAPI service ──► Ollama (local LLM) + rules engine
-    │  classify: category · LINE OF BUSINESS · priority/CAT · owning team
-    │  extract: policy# · claim# · broker code · LEI · dates
-    │  enrich:  attachment OCR/IDP · fraud/SIU signal · regulatory-deadline stamp
-    │ idempotent ticket write (dedup on Graph immutable id)
-    ▼
-SharePoint List: EmailTickets (metadata + audit history; bodies stay in Exchange)
-    │
-    ├─► Power Apps  - triage + My Tickets + Approvals (6+ screens, role-based)
-    ├─► Power Automate - assignment · approval chains · Teams/Outlook alerts · SLA breach escalation
-    └─► Power BI   - operations + regulatory-SLA + classification-accuracy dashboards
+```mermaid
+flowchart TB
+  classDef mbox fill:#f1f8e9,stroke:#558b2f,color:#1a1a1a;
+  classDef svc fill:#fff3e0,stroke:#ef6c00,color:#1a1a1a;
+  classDef store fill:#e8f0fe,stroke:#1a73e8,color:#1a1a1a;
+  classDef m365 fill:#ede7f6,stroke:#5e35b1,color:#1a1a1a;
+
+  subgraph MB[Insurance shared mailboxes]
+    direction LR
+    M1[claims@]
+    M2[submissions@]
+    M3[complaints@]
+    M4[dpo@]
+    M5[broker@]
+    M6[renewals@]
+  end
+
+  GRAPH["Microsoft Graph API<br/>delegated → app-only · access-policy-scoped"]
+
+  subgraph SVC[Python FastAPI service]
+    direction TB
+    AI["Ollama local LLM + rules engine"]
+    CLS["classify<br/>category · line of business · priority/CAT · owning team"]
+    EXT["extract<br/>policy# · claim# · broker code · LEI · dates"]
+    ENR["enrich<br/>attachment OCR/IDP · fraud/SIU signal · regulatory-deadline stamp"]
+    AI --> CLS --> EXT --> ENR
+  end
+
+  TICK[("SharePoint List: EmailTickets<br/>metadata + audit history · bodies stay in Exchange")]
+
+  PAPPS["Power Apps<br/>triage + My Tickets + Approvals<br/>6+ screens · role-based"]
+  PAUTO["Power Automate<br/>assignment · approval chains<br/>Teams/Outlook alerts · SLA breach escalation"]
+  PBI["Power BI<br/>operations + regulatory-SLA<br/>classification-accuracy dashboards"]
+
+  MB -->|reads| GRAPH
+  GRAPH --> SVC
+  ENR -->|"idempotent write · dedup on Graph immutable id"| TICK
+  TICK --> PAPPS
+  TICK --> PAUTO
+  TICK --> PBI
+
+  class M1,M2,M3,M4,M5,M6 mbox
+  class AI,CLS,EXT,ENR svc
+  class TICK store
+  class PAPPS,PAUTO,PBI m365
 ```
 
 **Architecture style:** modular monolith (one Python service, clear modules), **not** microservices -
