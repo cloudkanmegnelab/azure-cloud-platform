@@ -1,10 +1,10 @@
-# Threat Model — <service / feature name>
+# Threat Model - <service / feature name>
 
 **Status:** Draft | Reviewed | Accepted · **Date:** <YYYY-MM-DD> · **Owner:** <@handle> ·
 **Profile:**  Enterprise | Startup · **Delivery path:** B | C
 
 > Produced via the `threat-model` skill; implements `application-security.md` + the `bmad-compliance.md`
-> security gate. **Living doc — update on material architecture change.** Rule: every material threat →
+> security gate. **Living doc - update on material architecture change.** Rule: every material threat →
 > a control, an accepted risk, or drop the functionality.
 
 ## 1 · Scope
@@ -43,7 +43,7 @@ flowchart LR
 > Impact for a regulated insurer weighs: financial loss · confidentiality · **regulatory exposure
 > (DORA/GDPR)** · operational disruption · reputation.
 
-## 4 · Mitigation backlog — risk → engineering task → acceptance criterion
+## 4 · Mitigation backlog - risk → engineering task → acceptance criterion
 | Risk | Engineering task (→ board issue) | Acceptance criterion (→ a `qa-gate.md` test) |
 |---|---|---|
 | R1 | | |

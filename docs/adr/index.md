@@ -1,13 +1,13 @@
 ---
 title: Architecture Decisions (ADR)
 sidebar_position: 0
-description: The decision log — every significant architecture/security/cost decision, with its trade-offs.
+description: The decision log - every significant architecture/security/cost decision, with its trade-offs.
 ---
 
 # Architecture Decisions (ADR)
 
 Every significant decision (architecture, security/cost boundary, tool adoption) is recorded as an ADR with
-its **context · options · trade-offs · decision · consequences** — so the *why* survives (the
+its **context · options · trade-offs · decision · consequences** - so the *why* survives (the
 `decision-records` discipline). This is the index.
 
 | # | Decision | Status |
@@ -21,7 +21,7 @@ its **context · options · trade-offs · decision · consequences** — so the 
 | [0007](./0007-enterprise-grade-private-networking.md) | Enterprise-grade private networking (toggleable variant) | Proposed |
 
 > New decision? Follow [`decision-records.md`](https://github.com/cloudkanmegnelab/azure-cloud-platform/blob/main/.claude/rules/decision-records.md)
-> — options + trade-offs are the non-skippable steps; append a row here.
+> - options + trade-offs are the non-skippable steps; append a row here.
 
 ## Related
 [Agent Factory](../engineering/agent-factory.md) · [Security posture](../security/posture.md).

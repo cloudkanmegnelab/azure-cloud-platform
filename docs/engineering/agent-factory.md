@@ -1,10 +1,10 @@
 ---
 title: Agent Factory
 sidebar_position: 1
-description: The agentic SDLC governance for this repo — the constitution, deterministic gates, two workload profiles, and the dev workflow.
+description: The agentic SDLC governance for this repo - the constitution, deterministic gates, two workload profiles, and the dev workflow.
 ---
 
-# Agent Factory — the agentic SDLC for this lab
+# Agent Factory - the agentic SDLC for this lab
 
 This repo is built with AI agents (Claude Code / Codex). The **Agent Factory** is the governance that makes
 that repeatable, safe and measurable: a **constitution** (auto-loaded rules), a **deterministic gate layer**
@@ -13,17 +13,17 @@ the repo, so every agent working here runs with the same engineering discipline.
 
 > **Why it exists:** turn "AI writes the code" from a confident-junior's-first-draft risk into a
 > *controlled, reviewed, measured* delivery process. This page is the as-built **map**; the rules
-> themselves are the source of truth (linked below — not restated here).
+> themselves are the source of truth (linked below - not restated here).
 
-## The constitution — 32 auto-loaded rules
+## The constitution - 32 auto-loaded rules
 
 Every session loads `.claude/rules/*.md`. Two groups:
 
-- **Portable engineering discipline** — clean-code, code-review, testing (the L0–L5 pyramid + taxonomy),
+- **Portable engineering discipline** - clean-code, code-review, testing (the L0–L5 pyramid + taxonomy),
   BMAD + delivery paths, documentation, project-governance, twelve-factor, qa-gate, reliability & game-days,
   LLMOps, schema-ERD, diagrams-as-code, evidence-and-proof, tech-stack-selection, software-evaluation,
   agile-execution, architecture-strategy, ai-native-engineering.
-- **Cloud-native / behaviour** — `cloud-ops` (the live Azure infra), `workload-profiles` (the
+- **Cloud-native / behaviour** - `cloud-ops` (the live Azure infra), `workload-profiles` (the
   enterprise/startup lens), `agent-engineering-principles` (think-first / simple / surgical / goal-driven),
   `agent-finops` (token + two-budget cost discipline), `reuse-first`, `agent-evaluation`,
   `codebase-exploration`, `decision-records` (ADR + trade-offs), `pre-commit`, `application-security`.
@@ -42,7 +42,7 @@ flowchart LR
 
 | Layer | Fires | Enforces |
 |---|---|---|
-| **Hooks** (`.claude/hooks/`, 4) | on a tool call | `guard-bash` (destroy + **spend** guards — no `terraform apply`/`az ... create` by the agent), `guard-write` (secrets / app-source), `throttle-git` (anti-burst), `validate-yaml` |
+| **Hooks** (`.claude/hooks/`, 4) | on a tool call | `guard-bash` (destroy + **spend** guards - no `terraform apply`/`az ... create` by the agent), `guard-write` (secrets / app-source), `throttle-git` (anti-burst), `validate-yaml` |
 | **pre-commit** (`.pre-commit-config.yaml`) | `git commit`, any author | secrets (gitleaks), YAML, terraform fmt/tflint, ruff, shellcheck, the universal baseline |
 | **CI** ([Security & Quality Gates](https://github.com/cloudkanmegnelab/azure-cloud-platform/actions)) | pull request | re-runs pre-commit (single source of truth) + Trivy IaC scan |
 
@@ -51,17 +51,17 @@ flowchart LR
 
 ## On-demand skills (3)
 
-Pulled when a task matches — they don't tax every session:
+Pulled when a task matches - they don't tax every session:
 
-- **`grill-me`** — adversarially pressure-test a requirement before building (scope, success criteria, kill-or-shrink).
-- **`threat-model`** — the STRIDE workflow → risk register → engineering tasks (template: [threat-model](../templates/threat-model.md)).
-- **`drawio-diagrams`** — editable Azure/vendor-icon diagrams, generated + drift-checked (see [ADR-0006](../adr/0006-adopt-drawio-skill.md)).
+- **`grill-me`** - adversarially pressure-test a requirement before building (scope, success criteria, kill-or-shrink).
+- **`threat-model`** - the STRIDE workflow → risk register → engineering tasks (template: [threat-model](../templates/threat-model.md)).
+- **`drawio-diagrams`** - editable Azure/vendor-icon diagrams, generated + drift-checked (see [ADR-0006](../adr/0006-adopt-drawio-skill.md)).
 
-## Two workload profiles — the rigor dial
+## Two workload profiles - the rigor dial
 
 The lab builds for two scenarios on the same platform; the profile sets *how much* rigor, not *whether*:
 
-| | Enterprise — `ktayl` | Startup — `retrieva` |
+| | Enterprise - `ktayl` | Startup - `retrieva` |
 |---|---|---|
 | Question | a correct, auditable, regulated IS | ship an AI product fast |
 | Architecture | modular-monolith-first | cloud-native, autoscale, canary |
@@ -80,7 +80,7 @@ grill-me (pressure-test) → plan (BMAD, sized to path A/B/C/E) → build surgic
 
 - **Decisions** (architecture / stack / tool / security boundary) leave an **ADR** with trade-offs
   ([decision-records](https://github.com/cloudkanmegnelab/azure-cloud-platform/blob/main/.claude/rules/decision-records.md); index: [ADRs](../adr/index.md)).
-- **No `terraform apply` / billable spend by the agent** — a session is the owner's call (`guard-bash` + `agent-finops`). Cost stays €0 when idle.
+- **No `terraform apply` / billable spend by the agent** - a session is the owner's call (`guard-bash` + `agent-finops`). Cost stays €0 when idle.
 
 ## Related
 [Security posture](../security/posture.md) · [ADR index](../adr/index.md) · [Master Plan](../00-master-plan.md) ·

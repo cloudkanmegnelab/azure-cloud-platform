@@ -3,10 +3,10 @@ title: Azure Identity Concepts
 sidebar_position: 3
 ---
 
-# Azure identity — revision, tied to this repo's real code
+# Azure identity - revision, tied to this repo's real code
 
 > Identity is the backbone of every role you're targeting (CSA/PE/SRE/SWE). This repo uses **no stored
-> secrets** — CI and pods both authenticate by **federation**. Read a concept → open the cited file.
+> secrets** - CI and pods both authenticate by **federation**. Read a concept → open the cited file.
 > For the HCL mechanics themselves, see [Terraform concepts](./terraform.md) (not repeated here).
 
 ## Map at a glance
@@ -14,26 +14,26 @@ sidebar_position: 3
 | Concept | Where in this repo |
 |---|---|
 | Entra ID vs ARM (two control planes) | `foundation` uses `azuread` **and** `azurerm` providers |
-| App registration + service principal | `foundation/main.tf` — `azuread_application.github` + `azuread_service_principal.github` |
-| **Workload Identity Federation (OIDC)** — CI | `foundation/main.tf` — `azuread_application_federated_identity_credential` (main + PR) |
-| **Workload Identity Federation (OIDC)** — pods | `modules/aks/main.tf` — `azurerm_federated_identity_credential.wi` |
-| User-assigned managed identities | `modules/aks/main.tf` — `azurerm_user_assigned_identity.wi` (eso/app/cert-manager/external-dns) |
-| System-assigned + kubelet identity | `modules/aks/main.tf` — cluster `identity{}` + `kubelet_identity[0]` |
+| App registration + service principal | `foundation/main.tf` - `azuread_application.github` + `azuread_service_principal.github` |
+| **Workload Identity Federation (OIDC)** - CI | `foundation/main.tf` - `azuread_application_federated_identity_credential` (main + PR) |
+| **Workload Identity Federation (OIDC)** - pods | `modules/aks/main.tf` - `azurerm_federated_identity_credential.wi` |
+| User-assigned managed identities | `modules/aks/main.tf` - `azurerm_user_assigned_identity.wi` (eso/app/cert-manager/external-dns) |
+| System-assigned + kubelet identity | `modules/aks/main.tf` - cluster `identity{}` + `kubelet_identity[0]` |
 | RBAC role assignments (scope + role + principal) | `foundation` (Contributor, UAA) + `modules/aks` (Secrets User, DNS Contributor, AcrPull) |
-| AAD-integrated cluster RBAC, local accounts off | `modules/aks/main.tf` — `azure_active_directory_role_based_access_control` + `local_account_disabled` |
-| Key Vault RBAC (not access policies) | `foundation/main.tf` — `rbac_authorization_enabled = true` |
-| Tenant lookup (no hardcoded GUID) | `foundation/main.tf` — `data.azurerm_client_config.current.tenant_id` |
+| AAD-integrated cluster RBAC, local accounts off | `modules/aks/main.tf` - `azure_active_directory_role_based_access_control` + `local_account_disabled` |
+| Key Vault RBAC (not access policies) | `foundation/main.tf` - `rbac_authorization_enabled = true` |
+| Tenant lookup (no hardcoded GUID) | `foundation/main.tf` - `data.azurerm_client_config.current.tenant_id` |
 
 ---
 
-## 1. Entra ID vs ARM — two planes, two providers
+## 1. Entra ID vs ARM - two planes, two providers
 
 **What.** **Microsoft Entra ID** (ex-Azure AD) is the identity directory (users, groups, app
 registrations, service principals). **Azure Resource Manager (ARM)** is the resource control plane
 (RGs, VMs, AKS…). They're different APIs.
 
-**Where.** `foundation` configures **both** providers: `azuread` (Entra/Graph — the group + app
-registration) and `azurerm` (ARM — RGs, role assignments, etc.).
+**Where.** `foundation` configures **both** providers: `azuread` (Entra/Graph - the group + app
+registration) and `azurerm` (ARM - RGs, role assignments, etc.).
 
 **Interview angle.** *"What's the difference between Azure AD and a subscription?"* → directory
 (tenant, identities) vs billing/resource boundary (subscription). A **role assignment** is the bridge:
@@ -53,18 +53,18 @@ it grants an Entra **principal** rights on an ARM **scope**.
 - `modules/aks` → `azurerm_user_assigned_identity.wi` (4 UAMIs for workloads) + the cluster's
   `identity { type = "SystemAssigned" }` + the `kubelet_identity`.
 
-**Interview angle.** *"App registration vs managed identity — when each?"* → managed identity when the
+**Interview angle.** *"App registration vs managed identity - when each?"* → managed identity when the
 workload **runs in Azure** (no secret to manage). App registration + federation for an **external**
 workload (GitHub Actions). *"system- vs user-assigned?"* → user-assigned survives the resource and is
 reusable across pods; system-assigned is 1:1 with its resource.
 
-## 3. Workload Identity Federation — the "no secrets" core
+## 3. Workload Identity Federation - the "no secrets" core
 
 **What.** A **federated credential** establishes trust between an **external OIDC issuer** and an
-Azure identity, so an external token is **exchanged** for an Azure token — replacing a stored client
+Azure identity, so an external token is **exchanged** for an Azure token - replacing a stored client
 secret. Trust is pinned by `issuer` + `subject` + `audience`.
 
-**Where — two uses:**
+**Where - two uses:**
 
 **(a) CI → Azure** (`foundation/main.tf`):
 ```hcl
@@ -95,20 +95,20 @@ OIDC workload-identity federation: trust an external issuer + a specific subject
 long-lived secret to leak/rotate. Be able to name the three trust fields (issuer/subject/audience) and
 the pod-side annotation + projected token.
 
-## 4. RBAC — scope + role + principal
+## 4. RBAC - scope + role + principal
 
 **What.** An **Azure role assignment** = {**scope** (where), **role** (what actions), **principal**
 (who)}. Scope the role **as narrow as possible**.
 
 **Where.**
 - `foundation`: the CI SP gets **Contributor** (provision) + **User Access Administrator** (so it can
-  *create role assignments* — needed because the cluster module assigns AcrPull/KV/DNS roles) at
+  *create role assignments* - needed because the cluster module assigns AcrPull/KV/DNS roles) at
   **subscription** scope.
-- `modules/aks`: narrowly-scoped roles — **Key Vault Secrets User** on the Key Vault id,
+- `modules/aks`: narrowly-scoped roles - **Key Vault Secrets User** on the Key Vault id,
   **DNS Zone Contributor** on the zone id, **AcrPull** on the ACR id (to the kubelet identity).
 
 **Interview angle.** *"Why does your CI principal need User Access Administrator?"* → to create role
-assignments (Microsoft.Authorization/roleAssignments/write) — Contributor alone can't. *"Least
+assignments (Microsoft.Authorization/roleAssignments/write) - Contributor alone can't. *"Least
 privilege?"* → workload roles are scoped to the exact resource id, not the subscription. Mention
 **custom roles** + **PIM** as the next step up (in the Gaps).
 
@@ -123,7 +123,7 @@ static local admin certs are disabled.
 Entra group are cluster-admin.
 
 **Interview angle.** *"How do you secure cluster access with no managed devices / no static kubeconfig?"*
-→ disable local accounts, AAD-integrated RBAC, group-based admin — identity is the perimeter. This is
+→ disable local accounts, AAD-integrated RBAC, group-based admin - identity is the perimeter. This is
 the AKS version of the BYOD/zero-trust posture.
 
 ## 6. Key Vault RBAC vs access policies
@@ -142,11 +142,11 @@ coarser. Trade-off: RBAC propagation can lag a few seconds.
 ### Managed identity vs Service principal (the #1 confusion)
 Both are **non-human identities** in Entra. The difference is **who manages the credential**:
 - **Service principal** (from an **app registration**): *you* create it and historically manage a
-  **client secret/certificate** — a credential that can leak, expire, needs rotation. For **external**
-  or cross-tenant apps. *Here:* the **GitHub Actions** identity is an app reg + SP — but with **no
+  **client secret/certificate** - a credential that can leak, expire, needs rotation. For **external**
+  or cross-tenant apps. *Here:* the **GitHub Actions** identity is an app reg + SP - but with **no
   secret** (we federate via OIDC instead).
 - **Managed identity**: Azure **creates and manages the credential for you** (nothing to store or
-  rotate) — only for workloads **running in/through Azure**. Two kinds: **system-assigned** (1:1 with
+  rotate) - only for workloads **running in/through Azure**. Two kinds: **system-assigned** (1:1 with
   one resource's lifecycle) and **user-assigned** (standalone, reusable). *Here:* the cluster's
   `SystemAssigned` identity, the **kubelet identity** (AcrPull), and the **user-assigned** identities
   for eso/app/cert-manager/external-dns.
@@ -157,8 +157,8 @@ Both are **non-human identities** in Entra. The difference is **who manages the 
 A role assignment = **{ who (principal) · what (role) · where (scope) }**. **Scope** inherits
 **downward**: `management group → subscription → resource group → resource`. Assign at the
 **narrowest** scope that works.
-- *Here:* CI SP = Contributor + User Access Administrator at **subscription** scope (broad — lab);
-  workload roles are scoped to a **single resource** — *Key Vault Secrets User* on the **Key Vault
+- *Here:* CI SP = Contributor + User Access Administrator at **subscription** scope (broad - lab);
+  workload roles are scoped to a **single resource** - *Key Vault Secrets User* on the **Key Vault
   id**, *DNS Zone Contributor* on the **zone id**, *AcrPull* on the **ACR id**. That contrast is the
   least-privilege lesson in one file.
 - A **role** = a set of `actions`/`dataActions` (e.g. AcrPull = pull images). Built-in vs **custom**.
@@ -174,12 +174,12 @@ Federation = *"trust tokens from issuer X with subject Y."*
 - **A new cluster = a new issuer URL** → the pod federated-credentials must be recreated per cluster
   (why they live in `modules/aks`, not `foundation`).
 
-## Gaps — identity concepts to also revise (not used here yet)
-- **PIM** (Privileged Identity Management) — just-in-time elevation of the admin group.
-- **Conditional Access** — MFA/device/location policies.
-- **Custom RBAC roles** — vs the built-in ones we used.
-- **Group-based vs direct assignments** — we use a group for cluster-admin; scale implications.
-- **Secret rotation / Key Vault references** — and why federation sidesteps most rotation.
+## Gaps - identity concepts to also revise (not used here yet)
+- **PIM** (Privileged Identity Management) - just-in-time elevation of the admin group.
+- **Conditional Access** - MFA/device/location policies.
+- **Custom RBAC roles** - vs the built-in ones we used.
+- **Group-based vs direct assignments** - we use a group for cluster-admin; scale implications.
+- **Secret rotation / Key Vault references** - and why federation sidesteps most rotation.
 - **`azuread` group/app ownership + app roles / API permissions (Graph)**.
 
 ## Exercises

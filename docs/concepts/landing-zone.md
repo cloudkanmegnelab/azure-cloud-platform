@@ -3,38 +3,38 @@ title: Landing Zone
 sidebar_position: 5
 ---
 
-# Cloud landing zone — revision, tied to this repo's real code
+# Cloud landing zone - revision, tied to this repo's real code
 
 > You already built one: **`terraform/foundation` is a lab-scale landing zone.** Read this, open that
 > code, and you can explain the concept at any scale.
 
 ## One-sentence definition
 A **landing zone** is the **pre-configured, secured, governed cloud environment you provision as code
-*before* any workload** — identity, networking, security, governance, and cost controls — so
+*before* any workload** - identity, networking, security, governance, and cost controls - so
 workloads "**land**" into ready-made guardrails instead of each team bootstrapping (and
 misconfiguring) their own.
 
-## Analogy — the airport (where the name literally comes from)
+## Analogy - the airport (where the name literally comes from)
 
-A landing zone is a whole **airport prepared before the planes arrive** — not just the runway. The
+A landing zone is a whole **airport prepared before the planes arrive** - not just the runway. The
 planes (workloads) *land* into it and operate safely because everything is already in place:
 
 | Airport | Landing zone | In `foundation` |
 |---|---|---|
 | **Runway** | network + compute | VNet / subnet / NSG |
 | **Control tower** | governance / rules | budgets + tags (+ Azure Policy at scale) |
-| **Customs & security** | identity — who may enter | Entra + OIDC + Key Vault + RBAC (no secrets) |
+| **Customs & security** | identity - who may enter | Entra + OIDC + Key Vault + RBAC (no secrets) |
 | **Refuelling** | shared services | ACR (images) + Key Vault (secrets) |
 | **Airport layout** | resource organization | resource groups + tag convention |
 | **Airport budget** | cost control | budgets 20/25/30 |
 
 "Land **without trouble**" = the **guardrails are already there** (secure / governed / compliant by
-default) — the plane doesn't land on a vacant field and build its own customs. You build the airport
+default) - the plane doesn't land on a vacant field and build its own customs. You build the airport
 **once** → every plane benefits; you don't re-lay the runway per plane. And crucially: **the airport
-is permanent, the planes (clusters) come and go** — which is exactly why `foundation` survives every
+is permanent, the planes (clusters) come and go** - which is exactly why `foundation` survives every
 `destroy`.
 
-*(Simpler alt: a **serviced plot of land** — roads, water, zoning already in — before you build houses.)*
+*(Simpler alt: a **serviced plot of land** - roads, water, zoning already in - before you build houses.)*
 
 ## Where it is in this repo
 
@@ -43,7 +43,7 @@ into it.
 
 ```mermaid
 graph TB
-  subgraph LZ["Landing zone — terraform/foundation (PERMANENT)"]
+  subgraph LZ["Landing zone - terraform/foundation (PERMANENT)"]
     ID["Identity<br/>Entra group + GitHub OIDC + Workload Identity"]
     NET["Network<br/>VNet / subnet / NSG"]
     SEC["Security<br/>Key Vault (RBAC), no secrets in Git"]
@@ -51,7 +51,7 @@ graph TB
     GOV["Governance & cost<br/>budgets + tags + DNS zone"]
     STATE["Remote state<br/>Storage (tfstate)"]
   end
-  subgraph EPH["Workloads that LAND (ephemeral — destroyed nightly)"]
+  subgraph EPH["Workloads that LAND (ephemeral - destroyed nightly)"]
     C1["AKS cluster: primary"]
     C2["AKS cluster: secondary"]
   end
@@ -74,27 +74,27 @@ areas. Your `foundation` hits them:
 | (workload prereq) | **ACR** · **DNS zone** |
 
 ## The scale ladder (size your answer to the question)
-- **This repo (mini / single-subscription):** one `foundation` module — right for a lab/startup.
-- **Enterprise — Azure Landing Zone ("ALZ Accelerator"):** a **management-group hierarchy**,
+- **This repo (mini / single-subscription):** one `foundation` module - right for a lab/startup.
+- **Enterprise - Azure Landing Zone ("ALZ Accelerator"):** a **management-group hierarchy**,
   **multiple subscriptions** (a *platform* landing zone for shared services + *application* landing
   zones per team), **Azure Policy at scale**, **hub-and-spoke** networking, centralized logging.
-  Same concept, bigger blast radius — which is *why* the term exists: standardize all that **before**
+  Same concept, bigger blast radius - which is *why* the term exists: standardize all that **before**
   teams deploy.
 
 ## Why it matters (the "so what")
 Consistency · security-by-default · fast onboarding (a new workload inherits guardrails on day one) ·
 governance + cost control. The opposite is **"snowflake" subscriptions** each team sets up
-differently — the thing landing zones exist to prevent.
+differently - the thing landing zones exist to prevent.
 
 ## Interview framing (say this)
-> "A landing zone is the **governed cloud foundation you provision as code before any workload** —
-> identity, networking, security, policy, cost — so workloads land into a safe baseline rather than
+> "A landing zone is the **governed cloud foundation you provision as code before any workload** -
+> identity, networking, security, policy, cost - so workloads land into a safe baseline rather than
 > each team reinventing it. In my Azure project, `terraform/foundation` is a lab-scale landing zone:
 > resource groups, VNet, ACR, Key Vault, Entra identity with **zero-secret OIDC**, DNS, and budgets,
 > provisioned **once, permanently**; every ephemeral AKS cluster lands into it. At enterprise scale
-> that's an **Azure Landing Zone** — management groups, multiple subscriptions, Azure Policy."
+> that's an **Azure Landing Zone** - management groups, multiple subscriptions, Azure Policy."
 
-## Gaps — landing-zone concepts to also revise (not in this lab)
+## Gaps - landing-zone concepts to also revise (not in this lab)
 - **Management groups + subscription vending** (platform vs application landing zones).
 - **Azure Policy / policy-as-code** guardrails at scale (deny/append/audit).
 - **Hub-and-spoke** vs our single VNet; private endpoints, firewall/egress, DNS Private Resolver.

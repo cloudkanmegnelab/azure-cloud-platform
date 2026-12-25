@@ -2,9 +2,9 @@
 sidebar_position: 10
 ---
 
-# Operator Notes — azure-cloud-platform (ephemeral AKS lab)
+# Operator Notes - azure-cloud-platform (ephemeral AKS lab)
 
-> **Ta référence perso pour opérer / débugger / étendre + monter la pipeline** — avec ou sans agent.
+> **Ta référence perso pour opérer / débugger / étendre + monter la pipeline** - avec ou sans agent.
 > Design : `docs/adr/0001-cadrage-decisions.md` + `README.md`. Ici = le "comment je fais / débugge".
 > Dernière maj : 2026-12-11.
 
@@ -19,17 +19,17 @@ C'est le substrat **k8s / cloud-native / CV** (complément de la prod always-on 
 | Décisions cadrage (5) | `docs/adr/0001-cadrage-decisions.md` |
 | Cluster AKS éphémère | `terraform/clusters/primary/{versions,variables,main}.tf` |
 | Profil `plateforme` | `terraform/clusters/primary/profiles/plateforme.tfvars` |
-| Lifecycle (cluster-aware) | `scripts/{up,down,check-orphans}.sh` — `up.sh <cluster> <profile>` |
+| Lifecycle (cluster-aware) | `scripts/{up,down,check-orphans}.sh` - `up.sh <cluster> <profile>` |
 | Plan directeur + ADRs | `docs/00-master-plan.md`, `docs/adr/0002..0004` |
 
-> Note — **Migration en cours (étape 3) :** le `main.tf` actuel de `clusters/primary` = l'ancien design
+> Note - **Migration en cours (étape 3) :** le `main.tf` actuel de `clusters/primary` = l'ancien design
 > (1× B2s système + pool Spot). Il sera remplacé via `terraform/modules/aks` par le design
 > ADR-0003 (**pool plateforme on-demand 2× D2as_v5 + pool workload Spot 0→3**). Les deux seront
-> changés ensemble — pour l'instant les chemins ci-dessous sont à jour, pas encore le design des pools.
+> changés ensemble - pour l'instant les chemins ci-dessous sont à jour, pas encore le design des pools.
 
 | À faire | Pourquoi |
 |---|---|
-| `terraform/foundation/` (state storage, Key Vault, budget — **permanent**, état séparé) | pour que `destroy` du cluster ne touche JAMAIS le permanent |
+| `terraform/foundation/` (state storage, Key Vault, budget - **permanent**, état séparé) | pour que `destroy` du cluster ne touche JAMAIS le permanent |
 | backend `azurerm` (state distant) sur le foundation | aujourd'hui état **local** (scaffold) |
 | `.github/workflows/` (terraform-plan · lab-up/down · nightly-destroy 21h · weekly-cost-report) | la pipeline (§6) |
 | `platform/` (Argo CD app-of-apps) + `workloads/` (enterprise/startup/ai) | GitOps + apps |
@@ -45,11 +45,11 @@ C'est le substrat **k8s / cloud-native / CV** (complément de la prod always-on 
 2. `terraform/clusters/primary/terraform.tfvars` avec `subscription_id = "fd0b9d4a-…"` (gitignored).
 3. (reco) un **groupe Entra `lab-admins`** → mettre son object id dans le profil `admin_group_object_ids`
    (sinon, comme `local_account_disabled=true`, personne n'a admin → tu devras t'ajouter via Azure RBAC).
-4. (plus tard) le **foundation** + backend state distant — pour l'instant l'état est local, OK pour tester.
+4. (plus tard) le **foundation** + backend state distant - pour l'instant l'état est local, OK pour tester.
 
 ## 5. Lancer / arrêter une session
 ```bash
-./scripts/up.sh primary plateforme     # terraform apply (crée le cluster) — ~5-10 min
+./scripts/up.sh primary plateforme     # terraform apply (crée le cluster) - ~5-10 min
 az aks get-credentials -g rg-aks-lab-primary -n aks-lab-primary --overwrite-existing   # kubeconfig (Entra)
 kubectl get nodes
 # ... session : GitOps, labs, incident drill, démo ...
@@ -63,7 +63,7 @@ Objectif : **GitHub Actions + OIDC (zéro secret Azure dans Git)**. Les pièces 
    liée au repo GitHub (`repo:cloudkanmegnelab/azure-cloud-platform:ref:refs/heads/main` + sur les PR) →
    le workflow s'authentifie **sans secret** via `azure/login@v2` (`client-id`/`tenant-id`/`subscription-id` en *vars*, pas secrets).
 2. **`terraform-plan.yml`** (sur PR) : `terraform init/validate/plan` → commente le plan sur la PR.
-3. **`lab-up.yml`** / **`lab-down.yml`** (workflow_dispatch) : `./scripts/up.sh <profile>` / `down.sh` — démarrer/détruire à la demande.
+3. **`lab-up.yml`** / **`lab-down.yml`** (workflow_dispatch) : `./scripts/up.sh <profile>` / `down.sh` - démarrer/détruire à la demande.
 4. **`nightly-destroy.yml`** (cron `0 21 * * *`) : `down.sh` + `check-orphans.sh` → filet anti-oubli (le cœur du ≤30 €).
 5. **`weekly-cost-report.yml`** (cron hebდ) : `az consumption`/Cost Management API → résumé coût.
 > Quand tu voudras, je scaffolde ces 5 workflows + le `bootstrap/` OIDC. (À faire ensemble pour l'App Registration.)
@@ -83,9 +83,9 @@ Free tier · B2s système · **Spot** app (budget calculé au prix *non*-Spot) �
 + `nightly-destroy`** ; les alertes budget ne font qu'avertir.
 
 ## 9. Statut
-- ✓ Scaffold : cluster Terraform (validé après le fix `network_data_plane` — **re-valider** : `cd terraform/clusters/primary && terraform validate`) + scripts lifecycle (cluster-aware) + décisions + docs/ADRs.
+- ✓ Scaffold : cluster Terraform (validé après le fix `network_data_plane` - **re-valider** : `cd terraform/clusters/primary && terraform validate`) + scripts lifecycle (cluster-aware) + décisions + docs/ADRs.
 - Prochains : `foundation/` + state distant · workflows CI (§6) · Argo CD + workloads · groupe Entra `lab-admins`.
-- Note — **Rien n'est appliqué** — aucun `terraform apply` lancé (coût actuel = 0 €).
+- Note - **Rien n'est appliqué** - aucun `terraform apply` lancé (coût actuel = 0 €).
 
 ## 10. Pièges (gotchas)
 - **Portail Azure = exploration seulement.** On crée tout via Terraform (`terraform/clusters/primary`), jamais à la main

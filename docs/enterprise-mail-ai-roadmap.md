@@ -162,6 +162,12 @@ flowchart TB
   class PAPPS,PAUTO,PBI m365
 ```
 
+**Committed poster (C4 / data-flow view)** - diagrams-as-code (`docs/diagrams/mailroom_pipeline.py`), regenerable:
+
+[![EnterpriseMail AI mailroom pipeline - C4 data-flow view](/img/architecture/mailroom_pipeline.svg)](/img/architecture/mailroom_pipeline.svg)
+
+**↗ Open full-size:** [SVG (vector, zoomable)](/img/architecture/mailroom_pipeline.svg) · [PNG](/img/architecture/mailroom_pipeline.png)
+
 **Architecture style:** modular monolith (one Python service, clear modules), **not** microservices -
 matches `architecture-strategy.md` "monolith-first, extract on a forcing function". Deterministic
 **rules + AI reasoning + human decision** on anything regulatory (never LLM-alone for a compliance

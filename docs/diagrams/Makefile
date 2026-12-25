@@ -1,4 +1,4 @@
-# ktayl IS architecture diagrams (diagrams-as-code — mingrammer + Graphviz)
+# ktayl IS architecture diagrams (diagrams-as-code - mingrammer + Graphviz)
 # System dep: graphviz (`brew install graphviz` / `apt-get install -y graphviz`).
 OUT := ../../website/static/img/architecture
 

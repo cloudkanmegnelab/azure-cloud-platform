@@ -1,4 +1,4 @@
-# Runbook — one-time setup (do this ONCE, ever)
+# Runbook - one-time setup (do this ONCE, ever)
 
 Stands up the **permanent** base + CI trust. After this, every lab day is just `up.sh`/`down.sh`.
 Prereqs: `az`, `terraform >= 1.5`, `gh`, `kubectl`; `az login` to the PAYG subscription.
@@ -29,7 +29,7 @@ terraform init \
   -backend-config="container_name=tfstate" \
   -backend-config="key=foundation.tfstate" \
   -backend-config="use_azuread_auth=true"
-terraform plan        # review — permanent
+terraform plan        # review - permanent
 terraform apply
 ```
 
@@ -43,7 +43,7 @@ gh variable set AZURE_SUBSCRIPTION_ID -R cloudkanmegnelab/azure-cloud-platform -
 gh variable set TFSTATE_RESOURCE_GROUP  -R cloudkanmegnelab/azure-cloud-platform -b "rg-platform-state"
 gh variable set TFSTATE_STORAGE_ACCOUNT -R cloudkanmegnelab/azure-cloud-platform -b "<bootstrap SA>"
 ```
-These are **variables, not secrets** — `azure/login@v2` exchanges the GitHub OIDC token for an Azure
+These are **variables, not secrets** - `azure/login@v2` exchanges the GitHub OIDC token for an Azure
 token; no client secret ever exists. The `lab-up`/`lab-down`/`nightly-destroy`/`cost-report`
 workflows go live the moment these vars exist (the `terraform-plan` PR gate already runs without them).
 
@@ -65,7 +65,7 @@ Issue `*.azlab.kanmegne.com` via DNS-01 once, export it, and store it in Key Vau
 restores it **before** cert-manager starts (no daily re-issue → no Let's Encrypt rate limit). Detail in
 [session-lifecycle](./session-lifecycle.md) §TLS. (For throwaway testing, the LE **staging** issuer.)
 
-## Done — verify
+## Done - verify
 - [ ] `rg-platform-state`, `rg-platform-foundation`, `rg-ai-tokens` exist; no cluster yet.
 - [ ] `gh variable list -R cloudkanmegnelab/azure-cloud-platform` shows the 3 AZURE_* vars.
 - [ ] You're a member of `lab-admins`.

@@ -1,21 +1,21 @@
 ---
-title: "Reproduction Playbook — build it from zero (for a company/startup)"
+title: "Reproduction Playbook - build it from zero (for a company/startup)"
 sidebar_position: 0
 ---
 
-# Reproduction Playbook — an ephemeral AKS platform from zero
+# Reproduction Playbook - an ephemeral AKS platform from zero
 
 > **Goal:** hand this to yourself (or a client) and rebuild the whole thing on a fresh Azure
 > subscription, end to end, without an agent. It's the *generic* version of what we actually did on
 > 2026-12-12 (see the [session log](../sessions/2026-12-12-foundation.md)); concrete values from our
-> lab are shown as examples. Every command here was run for real — the gotchas are the ones we hit
+> lab are shown as examples. Every command here was run for real - the gotchas are the ones we hit
 > live, not textbook ones.
 
 **What you'll have at the end:** a GitOps deployment repo, a permanent near-free Azure foundation
 (remote state · registry · Key Vault · DNS · zero-secret CI identity · budgets), and an **ephemeral
-AKS cluster** you `apply` in the morning and `destroy` at night — €0 nodes when idle.
+AKS cluster** you `apply` in the morning and `destroy` at night - €0 nodes when idle.
 
-## 0. Decisions to make up-front (the *cadrage* — adapt per client)
+## 0. Decisions to make up-front (the *cadrage* - adapt per client)
 
 | Decision | Our lab | For a real company |
 |---|---|---|
@@ -36,7 +36,7 @@ AKS cluster** you `apply` in the morning and `destroy` at night — €0 nodes w
 ## 1. The deployment repo (one repo)
 
 One repo holds infra + GitOps config; **app source stays in its own repos**. For a lab, public is
-fine (zero secrets in Git). For a company, a private org repo — **caveat:** on some GitHub plans org
+fine (zero secrets in Git). For a company, a private org repo - **caveat:** on some GitHub plans org
 Actions secrets/vars reach *public* repos only, so a private repo may need repo-level vars.
 
 ```bash
@@ -44,7 +44,7 @@ git init -b main && git add -A && git commit -m "chore: scaffold"
 gh repo create <org>/<repo> --private --source=. --remote=origin --push   # or --public for a lab
 ```
 
-## 2. Bootstrap — the remote-state backend (run ONCE, local state)
+## 2. Bootstrap - the remote-state backend (run ONCE, local state)
 
 The chicken-and-egg: this creates the Storage Account that every *other* Terraform state lives in, so
 it uses **local** state itself.
@@ -61,7 +61,7 @@ terraform init && terraform apply
 > **Gotcha (provider v5):** use `storage_account_id` (not the deprecated `storage_account_name`) on
 > `azurerm_storage_container`.
 
-## 3. Foundation — the permanent base (own remote state)
+## 3. Foundation - the permanent base (own remote state)
 
 ```bash
 cd ../foundation
@@ -91,7 +91,7 @@ terraform apply
 > **Gotchas we hit live:**
 > - **AAD backend 403** → the blob data-plane role above (subscription Owner = control-plane only).
 > - **Budget threshold must be a whole number** → use integer % (e.g. `67/83/100`, not `66.67`).
-> - **Log Analytics / Container Insights / Defender** are deliberately **OFF** — ingestion silently
+> - **Log Analytics / Container Insights / Defender** are deliberately **OFF** - ingestion silently
 > eats the budget.
 
 ## 4. Wire CI (OIDC) + delegate DNS
@@ -113,7 +113,7 @@ az network dns zone show -g rg-platform-foundation -n azlab.<client-domain> --qu
 dig NS azlab.<client-domain> +short     # verify it returns the Azure NS
 ```
 > **Gotcha we hit live:** the Azure zone **name must equal** the delegated subdomain, and each zone
-> gets its **own** NS set — if you recreate/rename the zone, the NS set changes and you must update
+> gets its **own** NS set - if you recreate/rename the zone, the NS set changes and you must update
 > the parent records (we moved `devandre.sbs`→`kanmegne.com` and the set went `ns*-09`→`ns*-07`).
 
 ## 5. The ephemeral cluster (the daily loop)
@@ -130,7 +130,7 @@ az aks show -g rg-aks-lab-primary -n aks-lab-primary --query sku   # confirm cla
 CI equivalents: the `lab-up`/`lab-down` workflows (dispatch) and **`nightly-destroy`** (cron) do the
 same via OIDC. `terraform-plan` gates every PR with fmt+validate.
 
-## 6. Platform + workloads (S5–S9 — same pattern)
+## 6. Platform + workloads (S5–S9 - same pattern)
 
 Argo CD app-of-apps installs the platform (Traefik/cert-manager/ESO→Key Vault/Kyverno/Prometheus/
 Grafana/external-dns), then the workloads. Each new cluster re-syncs from Git each morning; the
@@ -141,7 +141,7 @@ seed/restore) make ephemeral feel permanent. (Built per the [roadmap](../learnin
 
 ## What changes for a REAL company (not a throwaway lab)
 
-This is the interview-grade part — *what you'd do differently in production*:
+This is the interview-grade part - *what you'd do differently in production*:
 
 - **Scope down the CI identity.** We gave the CI SP `Contributor` + `User Access Administrator` at
   subscription scope (fine for a solo lab). In prod: **custom roles**, RG-scoped, + **PIM** for
@@ -151,16 +151,16 @@ This is the interview-grade part — *what you'd do differently in production*:
   replicas for real HA (Free tier + Spot is a *lab* choice).
 - **Managed data** (Azure Database for PostgreSQL, etc.) instead of in-cluster DBs; real **backups**
   + tested restore, not just a nightly dump.
-- **Secrets**: keep the zero-secret posture (OIDC + Workload Identity + Key Vault) — it scales up
+- **Secrets**: keep the zero-secret posture (OIDC + Workload Identity + Key Vault) - it scales up
   cleanly; add rotation + Private Link on Key Vault/ACR.
 - **Observability**: self-host is fine, but a company often wants **Azure Monitor managed
-  Prometheus/Grafana** or Datadog — budget the ingestion.
+  Prometheus/Grafana** or Datadog - budget the ingestion.
 - **Networking**: private cluster (no public API), Private Link, egress firewall/UDR, WAF on ingress.
 - **DR / multi-region**: the secondary-cluster pattern (roadmap S11) becomes a real cross-region story.
-- **The ephemeral model** stays valid for **non-prod** (dev/review environments destroyed nightly) —
+- **The ephemeral model** stays valid for **non-prod** (dev/review environments destroyed nightly) -
   prod obviously runs 24/7. The FinOps win is biggest on the dev/CI side.
 
-## Consolidated gotchas catalog (hit live — don't relearn them)
+## Consolidated gotchas catalog (hit live - don't relearn them)
 1. AAD backend auth needs *Storage Blob Data Contributor* (control-plane ≠ data-plane).
 2. Budget notification `threshold` must be a whole number.
 3. `azurerm_storage_container` → `storage_account_id`, not `storage_account_name` (v5).

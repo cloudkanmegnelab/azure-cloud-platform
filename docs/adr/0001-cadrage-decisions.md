@@ -1,4 +1,4 @@
-# ADR 0001 — Cadrage decisions (the 5 open questions, settled)
+# ADR 0001 - Cadrage decisions (the 5 open questions, settled)
 
 **Status:** Accepted · **Date:** 2026-12-10 · **Owner:** @KanmegneTabouguie
 
@@ -22,4 +22,4 @@ The AKS lab cadrage left 5 decisions open before writing Terraform. Settled here
 
 ## Open/revisit later
 - Confirm whether the PAYG subscription carries credits (portal → Cost Management).
-- `secondary` cluster (multi-cluster / DR demo) — add when the single-cluster labs are done.
+- `secondary` cluster (multi-cluster / DR demo) - add when the single-cluster labs are done.

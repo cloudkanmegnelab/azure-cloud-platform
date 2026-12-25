@@ -1,9 +1,9 @@
 ---
-title: "Session 2026-12-12 — bootstrap + foundation applied"
+title: "Session 2026-12-12 - bootstrap + foundation applied"
 sidebar_position: 1
 ---
 
-# Session log — bootstrap + foundation (first real apply)
+# Session log - bootstrap + foundation (first real apply)
 
 **Date:** 2026-12-12 · **Mode:** Guidé / pair · **Roadmap:** S1–S2 · **Result:** ✓ permanent base live.
 
@@ -13,10 +13,10 @@ the gotchas we hit (the useful part).
 
 ## What was applied `[verified]`
 
-**bootstrap** (local state) — 4 resources:
+**bootstrap** (local state) - 4 resources:
 - `rg-platform-state`, storage account `stkanmegnelabstate`, containers `tfstate` + `cluster-data`.
 
-**foundation** (remote state `foundation.tfstate`) — 18 resources:
+**foundation** (remote state `foundation.tfstate`) - 18 resources:
 - RG `rg-platform-foundation` + `vnet-lab` / `snet-aks-nodes` / `nsg-aks-nodes`
 - **ACR** `acrkanmegnelab` (`acrkanmegnelab.azurecr.io`, Basic)
 - **Key Vault** `kv-kanmegne-lab` (RBAC auth)
@@ -31,7 +31,7 @@ the gotchas we hit (the useful part).
 |---|---|
 | ACR login server | `acrkanmegnelab.azurecr.io` |
 | Entra tenant id | `a194b1ec-…` |
-| GitHub OIDC client id | `58184dc2-…` (there is **no client secret** — federation) |
+| GitHub OIDC client id | `58184dc2-…` (there is **no client secret** - federation) |
 | `lab-admins` group object id | `4389d60c-…` |
 
 ## Post-apply wiring `[verified]`
@@ -41,7 +41,7 @@ the gotchas we hit (the useful part).
 ## Gotchas hit + root cause + fix (the teaching)
 
 1. **AAD backend auth needs a data-plane role.** `terraform init` of `foundation` against the
-   `use_azuread_auth=true` azurerm backend would 403 — subscription **Owner** grants control-plane,
+   `use_azuread_auth=true` azurerm backend would 403 - subscription **Owner** grants control-plane,
    **not** blob data-plane. **Fix:** assigned *Storage Blob Data Contributor* to the user on the
    state SA, waited ~45 s for RBAC propagation. `[verified]`
 2. **Budget thresholds must be whole numbers.** `plan` errored `Attribute must be a whole number,
@@ -51,7 +51,7 @@ the gotchas we hit (the useful part).
    removed in provider v5). **Fix:** switched both containers to `storage_account_id`. `[verified]`
 
 ## Remaining manual step (your action)
-**Delegate DNS** — the zone was renamed `azlab.devandre.sbs` → `azlab.kanmegne.com` this session (we
+**Delegate DNS** - the zone was renamed `azlab.devandre.sbs` → `azlab.kanmegne.com` this session (we
 moved to **kanmegne.com**), so it got a **new** Azure NS set. Add these NS records for `azlab` at the
 `kanmegne.com` DNS (DNS-only / grey-cloud), so cert-manager DNS-01 + external-dns work at S5:
 ```
@@ -60,14 +60,14 @@ ns2-07.azure-dns.net.
 ns3-07.azure-dns.org.
 ns4-07.azure-dns.info.
 ```
-NS sets are **per-zone** — if the zone is ever recreated, re-read them:
+NS sets are **per-zone** - if the zone is ever recreated, re-read them:
 `az network dns zone show -g rg-platform-foundation -n azlab.kanmegne.com --query nameServers -o tsv`.
 Verify: `dig NS azlab.kanmegne.com +short` → returns the four `ns*-07.azure-dns.*`.
 
 ## Cost now `[verified]`
-Permanent floor started (~5 €/mo — mostly ACR). **No cluster running → no node spend.**
+Permanent floor started (~5 €/mo - mostly ACR). **No cluster running → no node spend.**
 
 ## Next
-**S3 — first ephemeral cluster:** `./scripts/up.sh primary briques` → `kubectl get nodes` +
+**S3 - first ephemeral cluster:** `./scripts/up.sh primary briques` → `kubectl get nodes` +
 `az aks show -g rg-aks-lab-primary -n aks-lab-primary --query sku` (confirm classic/Free) →
 `./scripts/down.sh primary`. Then wire the platform layer (S5).

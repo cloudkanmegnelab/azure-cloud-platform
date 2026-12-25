@@ -3,11 +3,11 @@ title: AKS Concepts (cluster/infra)
 sidebar_position: 4
 ---
 
-# AKS — revision, tied to this repo's real code
+# AKS - revision, tied to this repo's real code
 
 > This covers the **cluster/infra layer** that's real today in `modules/aks`. The **workload layer**
 > (Deployments/Services/Ingress/HPA/PDB/NetworkPolicy manifests) is built in S5–S9 and gets its own
-> track then — it's forward-referenced below, not faked. Identity bits link to
+> track then - it's forward-referenced below, not faked. Identity bits link to
 > [Azure identity](./azure-identity.md); HCL mechanics to [Terraform](./terraform.md).
 
 ## Map at a glance
@@ -31,14 +31,14 @@ sidebar_position: 4
 
 **What.** AKS runs/upgrades the **control plane** for you; you own the **node pools** + workloads.
 **Free** tier = no uptime SLA (fine < ~10 nodes / labs); **Standard** adds an API-server SLA (and
-cost). *Standard SLA ≠ your app is HA — that's your replicas/PDB/zones.*
+cost). *Standard SLA ≠ your app is HA - that's your replicas/PDB/zones.*
 
-**Where.** `sku_tier = "Free"` (ADR-0003 — we flip to Standard only for a one-off SLA lab).
+**Where.** `sku_tier = "Free"` (ADR-0003 - we flip to Standard only for a one-off SLA lab).
 
 **Interview angle.** *"Free vs Standard AKS?"* → API-server SLA + uptime guarantee, not workload HA.
 Know that the control plane is managed and mostly free; you pay for nodes.
 
-## 2. Node pools — system vs user, and Spot
+## 2. Node pools - system vs user, and Spot
 
 **What.** A **system** pool runs critical add-ons (CoreDNS, etc.); **user** pools run your workloads.
 **Spot** pools use spare capacity at a big discount but can be **evicted** anytime.
@@ -64,7 +64,7 @@ spot taint** to land there (that toleration is part of the workload manifests bu
 taint the spot pool (AKS does) + add the toleration + a `nodeSelector`/affinity on the workload. Know
 `NoSchedule` vs `PreferNoSchedule` vs `NoExecute`.
 
-## 4. Autoscaling — three different things
+## 4. Autoscaling - three different things
 
 **What.**
 - **Cluster Autoscaler** = adds/removes **nodes** (what `auto_scaling_enabled` + min/max configure).
@@ -78,7 +78,7 @@ Helm at the platform layer (S5–S6), noted in the module comment.
 **Interview angle.** *"HPA vs Cluster Autoscaler?"* → pods vs nodes; they work together (HPA adds pods
 → pods go Pending → CA adds nodes). Don't conflate them (a very common interview trip-up).
 
-## 5. Networking — Azure CNI Overlay + Cilium
+## 5. Networking - Azure CNI Overlay + Cilium
 
 **What.** **Azure CNI Overlay** gives pods IPs from a private **overlay** `pod_cidr` (not from the VNet
 subnet → no subnet IP exhaustion). **Cilium** is the eBPF dataplane + **NetworkPolicy** engine.
@@ -92,7 +92,7 @@ NetworkPolicy (default-deny comes in S8). Know `service_cidr` (ClusterIP range) 
 
 ## 6. OS disks + identity (links)
 
-- **OS disk:** `os_disk_size_gb = 32`, `os_disk_type = "Managed"` — ADR-0004 cost lever; **Ephemeral**
+- **OS disk:** `os_disk_size_gb = 32`, `os_disk_type = "Managed"` - ADR-0004 cost lever; **Ephemeral**
   OS disk isn't available on D2as_v5 (no temp disk). SKU (Standard/Premium) isn't exposed by the AKS
   resource → size is the lever.
 - **Identity:** OIDC issuer + Workload Identity + AAD RBAC + AcrPull → all in
@@ -100,7 +100,7 @@ NetworkPolicy (default-deny comes in S8). Know `service_cidr` (ClusterIP range) 
 
 ---
 
-## Forward-referenced (built later — not in the repo yet, so NOT faked)
+## Forward-referenced (built later - not in the repo yet, so NOT faked)
 These land as real manifests in `platform/` + `workloads/` per the [roadmap](../learning-roadmap.md),
 and get their own concept track then:
 - **Workloads (S7+):** Deployment/ReplicaSet/StatefulSet/DaemonSet, Service, probes, rolling updates.
@@ -109,7 +109,7 @@ and get their own concept track then:
 - **Reliability (S8/S10):** **PodDisruptionBudget**, ResourceQuota/LimitRange, PodSecurity, probes.
 - **Security (S8):** **Cilium NetworkPolicy** (default-deny), Kyverno policies.
 
-## Exercises (safe — `validate`/`plan` only, no apply)
+## Exercises (safe - `validate`/`plan` only, no apply)
 
 **Beginner.** Add a `node_labels = { workload = "ai" }` and a matching taint to the `ai` profile's
 spot pool, and explain which pods would then schedule there. *Acceptance:* `validate` passes; you can
@@ -122,7 +122,7 @@ shows the new VM size + max.
 **Advanced (diagnose).** After a future deploy, a pod is stuck `Pending`:
 `0/3 nodes are available: 3 node(s) had untolerated taint {kubernetes.azure.com/scalesetpriority: spot}`.
 Explain the cause and write the toleration the Deployment needs. Then explain why the **fallback**
-pool wouldn't help unless the pod *also* tolerates (it doesn't) — i.e. what actually happens when Spot
+pool wouldn't help unless the pod *also* tolerates (it doesn't) - i.e. what actually happens when Spot
 capacity is 0.
 
 <details>
