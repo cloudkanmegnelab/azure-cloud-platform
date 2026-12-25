@@ -50,11 +50,11 @@ identity provider, least-privilege app registrations.**
 
 ### Two ways to run the Python backend — pick per your energy
 - **Path A (default, trial-safe):** run the FastAPI service **locally** (Docker on the Mac M3),
-  polling Graph on a timer, Ollama for local inference. Zero Azure cost. Everything the roadmap needs.
+ polling Graph on a timer, Ollama for local inference. Zero Azure cost. Everything the roadmap needs.
 - **Path B (stretch, portfolio gold):** deploy the same env-agnostic image onto the **ephemeral AKS
-  lab** via GitOps (`workloads/enterprise/enterprise-mail-ai/`), using **Workload Identity → Key Vault**
-  for the Graph credential. Only do this on a lab-day; `down.sh` destroys it after. This is what turns
-  the project from "M365 dev" into "M365 dev **+ cloud-native platform engineering**".
+ lab** via GitOps (`workloads/enterprise/enterprise-mail-ai/`), using **Workload Identity → Key Vault**
+ for the Graph credential. Only do this on a lab-day; `down.sh` destroys it after. This is what turns
+ the project from "M365 dev" into "M365 dev **+ cloud-native platform engineering**".
 
 ---
 
@@ -89,19 +89,19 @@ notifications, and **Power BI** reports operations **and compliance-SLA** KPIs.
 
 ```
 Insurance shared mailboxes (claims@ submissions@ complaints@ dpo@ broker@ renewals@ …)
-        │  Microsoft Graph API (delegated → app-only, access-policy-scoped)
-        ▼
+    │ Microsoft Graph API (delegated → app-only, access-policy-scoped)
+    ▼
 Python FastAPI service ──► Ollama (local LLM) + rules engine
-        │   classify: category · LINE OF BUSINESS · priority/CAT · owning team
-        │   extract:  policy# · claim# · broker code · LEI · dates
-        │   enrich:   attachment OCR/IDP · fraud/SIU signal · regulatory-deadline stamp
-        │  idempotent ticket write (dedup on Graph immutable id)
-        ▼
-SharePoint List: EmailTickets  (metadata + audit history; bodies stay in Exchange)
-        │
-        ├─►  Power Apps   — triage + My Tickets + Approvals (6+ screens, role-based)
-        ├─►  Power Automate — assignment · approval chains · Teams/Outlook alerts · SLA breach escalation
-        └─►  Power BI     — operations + regulatory-SLA + classification-accuracy dashboards
+    │  classify: category · LINE OF BUSINESS · priority/CAT · owning team
+    │  extract: policy# · claim# · broker code · LEI · dates
+    │  enrich:  attachment OCR/IDP · fraud/SIU signal · regulatory-deadline stamp
+    │ idempotent ticket write (dedup on Graph immutable id)
+    ▼
+SharePoint List: EmailTickets (metadata + audit history; bodies stay in Exchange)
+    │
+    ├─► Power Apps  — triage + My Tickets + Approvals (6+ screens, role-based)
+    ├─► Power Automate — assignment · approval chains · Teams/Outlook alerts · SLA breach escalation
+    └─► Power BI   — operations + regulatory-SLA + classification-accuracy dashboards
 ```
 
 **Architecture style:** modular monolith (one Python service, clear modules), **not** microservices —
@@ -191,21 +191,21 @@ an employee can view, filter, assign, approve, and move a ticket through its lif
 **Classifier contract (structured output — insurance operations shape):**
 ```json
 {
-  "category": "FNOL",
-  "line_of_business": "Marine",
-  "priority": "High",
-  "owning_team": "Claims - Marine Adjusters",
-  "extracted": {
-    "policy_number": "MAR-2026-004821",
-    "claim_number": null,
-    "broker_code": "BRK-0097",
-    "incident_date": "2026-12-19"
-  },
-  "sla": { "type": "fnol_acknowledgement", "due_in_hours": 24 },
-  "fraud_signal": "none",
-  "confidence": 0.94,
-  "requires_human_review": false,
-  "reason": "Broker reports cargo damage on an active marine policy; routes to marine adjusters"
+ "category": "FNOL",
+ "line_of_business": "Marine",
+ "priority": "High",
+ "owning_team": "Claims - Marine Adjusters",
+ "extracted": {
+  "policy_number": "MAR-2026-004821",
+  "claim_number": null,
+  "broker_code": "BRK-0097",
+  "incident_date": "2026-12-19"
+ },
+ "sla": { "type": "fnol_acknowledgement", "due_in_hours": 24 },
+ "fraud_signal": "none",
+ "confidence": 0.94,
+ "requires_human_review": false,
+ "reason": "Broker reports cargo damage on an active marine policy; routes to marine adjusters"
 }
 ```
 The AI does three operational jobs at once: **route** (category + LOB + owning team), **extract**
@@ -222,9 +222,9 @@ learn Graph **change-notifications + delta queries** as a stretch.
 
 **Recommended structure** (`enterprise-mail-ai` repo):
 ```
-app/  api/ auth/ graph/ classification/ assignments/ sharepoint/ monitoring/ config/
-tests/  unit/ integration/ fixtures/
-docs/  scripts/  .env.example  pyproject.toml  README.md
+app/ api/ auth/ graph/ classification/ assignments/ sharepoint/ monitoring/ config/
+tests/ unit/ integration/ fixtures/
+docs/ scripts/ .env.example pyproject.toml README.md
 ```
 Stack: FastAPI · Pydantic · MSAL · HTTPX · Ollama · pytest · Ruff · GitHub Actions.
 
@@ -329,13 +329,13 @@ and what makes the model survive the licensing change below.
 
 ```
 sinistres@ mail → Graph ingest
-   → AI + rules classify: type de sinistre / branche  (keywords + policy prefix + broker code + attachment type, e.g. "constat amiable" ⇒ Auto)
-   → look up RoutingRules: branche → gestionnaire team
-   → load-balance within team (least-loaded / round-robin)  → AssignedTo
-   → confidence below threshold OR ambiguous ⇒ "corbeille" (unassigned triage queue) for a human
-   → write SharePoint ticket (branche, gestionnaire, SLA, extracted policy/claim #)
-   → auto-acknowledge the sender + notify the gestionnaire (Teams/Outlook)
-   → SLA timer starts; breach ⇒ escalate to team lead
+  → AI + rules classify: type de sinistre / branche (keywords + policy prefix + broker code + attachment type, e.g. "constat amiable" ⇒ Auto)
+  → look up RoutingRules: branche → gestionnaire team
+  → load-balance within team (least-loaded / round-robin) → AssignedTo
+  → confidence below threshold OR ambiguous ⇒ "corbeille" (unassigned triage queue) for a human
+  → write SharePoint ticket (branche, gestionnaire, SLA, extracted policy/claim #)
+  → auto-acknowledge the sender + notify the gestionnaire (Teams/Outlook)
+  → SLA timer starts; breach ⇒ escalate to team lead
 ```
 
 **Signals, strongest first:** policy-number **prefix / product code** (deterministic) → **attachment
@@ -388,23 +388,23 @@ So a gestionnaire's day starts on **one page**: news + their claim queue + their
 ### Governance (do it right, it's a portfolio signal)
 
 - **Permissions via Entra groups**, never per-user — `EmailOps-Gestionnaires`, `Compliance`, `All-Staff`;
-  site access = group membership. Communication sites = read for all-staff, edit for owners.
+ site access = group membership. Communication sites = read for all-staff, edit for owners.
 - **Navigation** = hub mega-menu, curated — not auto-sprawl.
 - **Search** = Microsoft Search (tenant-wide), promoted results for key procedures.
 - **Viva Connections** = the **Teams/mobile** surface of the intranet (dashboard cards + feed +
-  resources) — the **core experience is included** in your plan; it turns the intranet into the Teams
-  home tab. (Viva **Suite** — Topics/Learning/Engage premium — is extra; design-only.)
+ resources) — the **core experience is included** in your plan; it turns the intranet into the Teams
+ home tab. (Viva **Suite** — Topics/Learning/Engage premium — is extra; design-only.)
 - **Lifecycle** = a site-provisioning + naming + retention convention (even one page of it shows maturity).
 
 ### Licensing & lifecycle reality
 
 - **Business Basic covers it:** communication sites, hub sites, team sites, news, document libraries,
-  lists, Microsoft Search, and **Viva Connections core** are all included. ✅
+ lists, Microsoft Search, and **Viva Connections core** are all included. ✅
 - **Multi-user needs licensed users** to *access* — so the **full intranet is a trial-period demo**
-  (with your 25 users). **Post-trial (1 user)** it becomes a **single-user showcase** → capture it with
-  a screen-recorded tour + screenshots for the portfolio, same export discipline as Power BI (§5).
+ (with your 25 users). **Post-trial (1 user)** it becomes a **single-user showcase** → capture it with
+ a screen-recorded tour + screenshots for the portfolio, same export discipline as Power BI (§5).
 - **Broker extranet** (external guest access to a site) is possible via **Entra B2B guest** sharing but is
-  governance-heavy — **design-only** for now; don't open external sharing in a demo tenant.
+ governance-heavy — **design-only** for now; don't open external sharing in a demo tenant.
 
 ### Suggested build (runs alongside Week 2's SharePoint work — you're already in SharePoint)
 
@@ -436,18 +436,18 @@ backend is its **first tenant** (dogfooding — §0 Path B).
 
 ```
 Developer self-service in Backstage ("Create → New Service" scaffolder)
-        │  picks: service name · language · branch/team
-        ▼
-A new repo is generated, PRE-WIRED with:  CI (lint/test/scan/cosign/SBOM) · Dockerfile ·
-        Helm wrapper chart · ArgoCD Application · env overlays · Entra/OIDC config
-        │  developer writes ONLY their application code + pushes
-        ▼
+    │ picks: service name · language · branch/team
+    ▼
+A new repo is generated, PRE-WIRED with: CI (lint/test/scan/cosign/SBOM) · Dockerfile ·
+    Helm wrapper chart · ArgoCD Application · env overlays · Entra/OIDC config
+    │ developer writes ONLY their application code + pushes
+    ▼
 CI builds the image → pushes to ACR (GitHub-Actions OIDC federation, no stored secret)
-        ▼
+    ▼
 GitOps (ArgoCD app-of-apps) sees the manifest → syncs → deploys to AKS
-        ▼
+    ▼
 App is live: TLS (cert-manager DNS-01) · DNS (external-dns) · secrets (ESO → Key Vault via
-        Workload Identity) · autoscaling (HPA/KEDA) · dashboards/logs/traces · NetworkPolicy · quotas
+    Workload Identity) · autoscaling (HPA/KEDA) · dashboards/logs/traces · NetworkPolicy · quotas
 ```
 
 **The developer never writes a Dockerfile, a Helm chart, a kubectl command, or a TLS config.** The
@@ -480,22 +480,22 @@ with ~15-line thin callers per repo** (`bmad.md` — *shared logic, thin callers
 all CI/CD.
 
 - **Shape:** a central **org `.github` (or `ci-workflows`) repo** holds **reusable workflows**
-  (`workflow_call`) + **composite actions** + a curated, SHA-pinned **approved marketplace-actions** list.
-  Each product repo carries only a thin caller that `uses:` them — so `lint→test→Trivy→cosign→SBOM→build→
-  **ACR**→deploy` is defined **once** and every repo inherits it; fix it in one place, no drift.
+ (`workflow_call`) + **composite actions** + a curated, SHA-pinned **approved marketplace-actions** list.
+ Each product repo carries only a thin caller that `uses:` them — so `lint→test→Trivy→cosign→SBOM→build→
+ **ACR**→deploy` is defined **once** and every repo inherits it; fix it in one place, no drift.
 - **Encodes the Azure-native keyless pattern once:** GitHub-Actions **OIDC federation → ACR** (no stored
-  secret, `cloud-ops.md`), keyless **cosign** + **SBOM** + **Trivy** + **dep-audit** — the supply-chain
-  floor (twelve-factor #2) centralised, not re-implemented per repo.
+ secret, `cloud-ops.md`), keyless **cosign** + **SBOM** + **Trivy** + **dep-audit** — the supply-chain
+ floor (twelve-factor #2) centralised, not re-implemented per repo.
 - **This IS the golden-path CI:** the Backstage scaffolder (above) emits the **thin caller**; the library
-  provides the logic behind it. Platform tooling / deployment-config — **not app code** (`conventions.md`).
+ provides the logic behind it. Platform tooling / deployment-config — **not app code** (`conventions.md`).
 
 **Discipline (so it doesn't backfire):**
 - **WET-first — extract on the 3rd repeat, not speculatively** (`clean-code.md`/`reuse-first.md`). Start
-  with the 2–3 workflows that genuinely recur (standard build→scan→sign→push · docs-deploy · release-please),
-  not a 20-workflow library on day one.
+ with the 2–3 workflows that genuinely recur (standard build→scan→sign→push · docs-deploy · release-please),
+ not a 20-workflow library on day one.
 - **Version + pin or it's a single point of failure** — consumers pin the reusable workflow to `@v1`/a SHA,
-  never `@main`; third-party actions pinned to **SHA** (slopsquatting / supply-chain — the approved-actions
-  list *is* a security control).
+ never `@main`; third-party actions pinned to **SHA** (slopsquatting / supply-chain — the approved-actions
+ list *is* a security control).
 
 ### Multi-branch tenancy — HQ platform, country branches as tenants
 
@@ -513,9 +513,9 @@ ktayl HQ owns the platform; each **country branch is a governed tenant** on it:
 **stay in-region**. So the tenancy model has a fork:
 - **Namespace-per-branch on one regional cluster** where residency allows (cheapest; the lab default).
 - **Cluster-per-region** (`terraform/clusters/{primary,secondary}`) when a branch's regulator requires
-  in-country/in-region data — ArgoCD multi-cluster deploys the *same* golden-path app to the branch's
-  own cluster. This is the S11 multi-cluster/DR track of the learning roadmap. **→ ADR** (residency vs
-  cost: don't spin a cluster per branch until a regulator forces it — the need-first gate).
+ in-country/in-region data — ArgoCD multi-cluster deploys the *same* golden-path app to the branch's
+ own cluster. This is the S11 multi-cluster/DR track of the learning roadmap. **→ ADR** (residency vs
+ cost: don't spin a cluster per branch until a regulator forces it — the need-first gate).
 
 ### How EnterpriseMail AI proves the platform
 
@@ -570,13 +570,13 @@ that is a governance failure, not a bug. **Rule: ingest each document *with* its
 retrieval by the asking user's identity.**
 
 ```
-Ingest:  Graph → doc + metadata + ACL (Entra groups/users allowed to read) + sensitivity
-         → OCR/IDP (Indra/Docling) → chunk → embed
-         → Qdrant payload { text, service, source_url, acl:[group/user ids], sensitivity }
+Ingest: Graph → doc + metadata + ACL (Entra groups/users allowed to read) + sensitivity
+     → OCR/IDP (Indra/Docling) → chunk → embed
+     → Qdrant payload { text, service, source_url, acl:[group/user ids], sensitivity }
 
-Query:   user asks (Entra SSO) → embed query
-         → Qdrant search FILTERED by  acl ∋ the user's Entra groups   ← security trimming
-         → LiteLLM (grounded context + CITATIONS) → only answers this user is allowed to see
+Query:  user asks (Entra SSO) → embed query
+     → Qdrant search FILTERED by acl ∋ the user's Entra groups  ← security trimming
+     → LiteLLM (grounded context + CITATIONS) → only answers this user is allowed to see
 ```
 
 **Demo this as the headline:** ask the *same* question as two different users → different, correctly
@@ -585,25 +585,25 @@ scoped answers. That one demo is the whole enterprise differentiator.
 ### Cost model — beats Copilot by decoupling "who can ask" from "who holds an M365 seat"
 
 - **Ingestion = app-only Graph** (`Sites.Selected` per-site grant + `Mail.Read`, access-policy-scoped) →
-  **license-independent** (same trick as §5b). Prefer **`Sites.Selected`** over `Sites.Read.All` for
-  least privilege — grant only the service sites that are indexed.
+ **license-independent** (same trick as §5b). Prefer **`Sites.Selected`** over `Sites.Read.All` for
+ least privilege — grant only the service sites that are indexed.
 - **Users authenticate with their Entra identity (cheap/free)** and are trimmed by **group membership**
-  — no $30 Copilot seat needed to ask.
+ — no $30 Copilot seat needed to ask.
 - You pay **usage** (embeddings + tokens, **capped by LiteLLM `max_budget`**), **not per-seat** — scales
-  for an org where most people query occasionally.
+ for an org where most people query occasionally.
 - *Caveat:* serving M365-sourced content to Entra users without M365 seats is a standard internal-LOB-app
-  pattern, but **verify tenant licensing terms**; frame it clearly as an **internal knowledge tool**, not
-  content redistribution. **→ ADR.**
+ pattern, but **verify tenant licensing terms**; frame it clearly as an **internal knowledge tool**, not
+ content redistribution. **→ ADR.**
 
 ### Honest limits — where Microsoft still wins (so scope it)
 
 - Copilot has maintained connectors to **all** of M365 (Teams chats, OneDrive, calendar) + a real-time
-  semantic index with exact ACL fidelity (nested groups, sharing links, item-level perms). Matching that
-  breadth + freshness is real engineering.
+ semantic index with exact ACL fidelity (nested groups, sharing links, item-level perms). Matching that
+ breadth + freshness is real engineering.
 - **Graph throttling** at scale + **permission-sync complexity** (nested groups, sharing links) are the grind.
 - **Do NOT try to index all of M365.** **v1 scope:** SharePoint document libraries + the shared mailboxes
-  for **2–3 services** (Claims, Compliance, Underwriting), access-trimmed, grounded Q&A **with citations**.
-  Agentic actions (draft a reply, create a ticket → into the mailroom app) are a **stretch**.
+ for **2–3 services** (Claims, Compliance, Underwriting), access-trimmed, grounded Q&A **with citations**.
+ Agentic actions (draft a reply, create a ticket → into the mailroom app) are a **stretch**.
 
 ### Freshness
 
@@ -614,13 +614,13 @@ upsert/delete into Qdrant, mirroring ACL changes too (a revoked permission must 
 
 - **Deploy via the golden path on AKS** (§2e) — ktayl Assist is a golden-path tenant like the mailroom backend.
 - **Surface it in the intranet** (§2d) — an **"Ask ktayl"** box on Accueil + a per-service assistant on
-  each department page (a Claims assistant grounded only in claims docs, still user-trimmed).
+ each department page (a Claims assistant grounded only in claims docs, still user-trimmed).
 - It's the **AI capstone** of the learning roadmap (S9/S12 AI track); evals + tracing in **Langfuse**.
 
 ### Risks to hold the line on
 
 1. **Security trimming done wrong = leak** — it's the *core requirement*, not a feature. Add an **eval
-   that tries to leak** (user A must never retrieve a doc only user B can read).
+  that tries to leak** (user A must never retrieve a doc only user B can read).
 2. **Scope creep** — resist "index all of M365"; do 2–3 services well, with citations.
 
 > **Portfolio framing (AI / Platform Engineer):** *"I built a permission-aware enterprise RAG assistant —
@@ -675,8 +675,8 @@ principles.md`, `agent-evaluation.md`, `agent-finops.md`, `llmops.md`, the `wire
 
 ### AI-Act-by-design — tier EVERY AI use case at the gate (before build)
 
-With many AI systems on the platform (mailroom classifier §2c · ktayl Assist §2f · **EVE** claims copilot ·
-**Lumera** underwriting copilot · department agents · reserve/error explainability), **EU AI Act risk
+With many AI systems on the platform (mailroom classifier §2c · ktayl Assist §2f · the **Claims Copilot** ·
+the **Underwriting Copilot** · department agents · reserve/error explainability), **EU AI Act risk
 classification is a GATE before each build, not a bolt-on** — compliance-by-design (`bmad-compliance.md`
 regulatory layer + the `ai-act-gate`). Every AI use case is tiered at the governance gate; **controls
 scale with the tier**, and they **spike the moment AI influences a decision with consequences for a person.**
@@ -684,11 +684,11 @@ scale with the tier**, and they **spike the moment AI influences a decision with
 **Proportionate tiering (don't over-classify):**
 - **Prohibited** — N/A (no social scoring etc.).
 - **High-risk (Annex III)** — insurance **life & health risk-assessment + pricing for *natural persons***.
-  **ktayl is B2B / industrial P&C → MOSTLY *limited-risk*, NOT Annex-III high-risk.** Classify
-  proportionately (per `bmad-compliance.md`); **GDPR Art. 22** (no solely-automated decision with
-  legal/significant effect) often bites harder than the AI Act here.
+ **ktayl is B2B / industrial P&C → MOSTLY *limited-risk*, NOT Annex-III high-risk.** Classify
+ proportionately (per `bmad-compliance.md`); **GDPR Art. 22** (no solely-automated decision with
+ legal/significant effect) often bites harder than the AI Act here.
 - **Limited-risk** — transparency obligations: **disclose it's AI** (a copilot/chatbot tells users),
-  label AI-generated content. Most ktayl copilots live here.
+ label AI-generated content. Most ktayl copilots live here.
 - **Minimal-risk** — the rest.
 
 **HITL is the primary mitigation** — the ktayl posture (**deterministic rules + AI reasoning + human
@@ -712,10 +712,10 @@ actions/cross-check/route). Each agent is HITL + evaluated + AI-Act-tiered (abov
 
 | Catalogue agent | ktayl home | Type |
 |---|---|---|
-| Underwriting Assistant | **Lumera** = ktayl-ai-copilot UW (#19) | agent |
-| Claim Preparation | **EVE** = ktayl-ai-copilot claims (#19) | agent |
+| Underwriting Assistant | **Underwriting Copilot** = ktayl-ai-copilot UW (#19) | agent |
+| Claim Preparation | **Claims Copilot** = ktayl-ai-copilot claims (#19) | agent |
 | FNOL Agent | **mailroom §2c + claim intake §2i** | agent |
-| Claim Processing | **ktayl-claims + EVE + §2c routing + PBAC** | agent |
+| Claim Processing | **ktayl-claims + Claims Copilot + §2c routing + PBAC** | agent |
 | Policy Q&A / Form Processing | **ktayl Assist §2f** (RAG) / **OCR-IDP §2f** | assistant / capability |
 
 **➕ To build (missing/under-named) — add to the roadmap:**
@@ -794,6 +794,53 @@ distinction. It's the capstone of the learning roadmap's AI track (S9/S12).
 > evals + tracing, PII + compliance controls) — so business teams ship agent logic without reinventing
 > secure AI infrastructure."*
 
+### Model customization — when to fine-tune (and how)
+
+**Default = prompt-first.** Start with the best-fit model via the gateway + a good prompt + RAG grounding.
+**Fine-tune only on a forcing function** — and the proof is always **held-out examples never seen in
+training** (`agent-evaluation.md`); that's where you measure whether the gain holds. Two main reasons to
+fine-tune a model for a task:
+
+1. **Same quality, lower cost.** A large model does the task well but costs too much at your volume. Test a
+   **small model + a good prompt** first; if a gap remains, fine-tune it and check it reaches the target
+   quality at a **lower total cost — training + maintenance included.**
+2. **Better decisions on hard/edge cases.** The model has the right information but errs on certain edge
+   cases. Fine-tune on **annotated examples showing which decision to take — including when to abstain**
+   if the evidence is insufficient (the HITL / never-LLM-alone discipline, §2g).
+
+**Other legitimate cases:** produce a deliverable to a team's expected format/vocabulary (train on corrected
+reports) · **better tool use** in an agent (choose the right tool + fill its args) · **shrink a very long
+prompt** (same quality with fewer tokens after learning the repeated examples → token savings, same model) ·
+**language/domain adaptation** for under-represented jargon (that's **continued pre-training** on raw domain
+text, different from SFT — but if the need is just to know a document's content, give it the document at
+answer time first — RAG).
+
+**Distillation (the cost path, = reason 1):** a **teacher** (large) generates target answers, a **student**
+(small) is SFT'd to reproduce them, then both are evaluated on new, verified examples. **Caveat:** if the
+teacher errs on hard cases, those errors transfer to the student → use **expert-corrected examples or
+verifiable business rules** as targets (reason 2). E.g. invoice-field extraction: teacher → `invoice→JSON`
+pairs → SFT the student → eval both on new invoices with verified values.
+
+**The two axes (combine one of each — e.g. SFT + LoRA):**
+
+| What you teach it | Data | When |
+|---|---|---|
+| **SFT** (supervised) | `input → expected output` pairs | you can show exactly what to produce |
+| **DPO** (preference) | same input, a preferred + a rejected answer | you can compare two answers (e.g. prefer the one that cites evidence + abstains) |
+| **RL fine-tuning** | generated answers you can **score automatically** | the result is verifiable (e.g. code that passes tests) |
+| **Continued pre-training** | raw domain/language text | expose the model to domain vocabulary (precedes an SFT) |
+
+| How you change params | What changes |
+|---|---|
+| **Full fine-tuning** | all weights — most memory/compute |
+| **LoRA** | base frozen, train small added adapters |
+| **QLoRA** | LoRA adapters on a 4-bit-quantized base — least memory |
+
+**On this platform:** fine-tuning/distillation runs are an **AI-platform capability (§2g)**, cost-metered
+(`agent-finops.md` — training is a one-off cost that must beat the inference saving), gated by a **held-out
+eval** (a regression is a blocker), traceable in Langfuse, and tiered by the AI-Act gate like any model
+change. **Default to prompt+RAG; fine-tune on a forcing function; prove it on unseen data.**
+
 ## 2h. ktayl VM Platform — governed VM infrastructure (the IaaS paved road)
 
 **Reference model:** enterprises run a **VM platform** that provisions, manages and operates virtual
@@ -814,7 +861,7 @@ module — even a VM is governed.
 > **Default remains containers on AKS (§2e).** The VM Platform is for the **minority of workloads that are
 > genuinely forced off containers**, each justified by an ADR:
 > - **Windows-only** desktop apps / **RPA / UI-automation bots** (a browser/GUI-driving automation that
->   needs a real Windows desktop session — the canonical VM case).
+>  needs a real Windows desktop session — the canonical VM case).
 > - **Legacy / vendor appliances** that ship as a VM image and aren't containerizable.
 > - **Un-containerized databases** or software with hard host dependencies.
 > - **Specialised compute** (certain GPU / licensing-bound software).
@@ -843,7 +890,7 @@ genuinely holds:
 VM is usually *more* cost + ops, not less. Record the chosen reason in the app's ADR; if it's a
 lift-and-shift, record the **containerize-later trigger** too.
 
-### Capabilities (standardized via a Terraform `vm` module → `terraform/modules/`)
+### Capabilities (standardized via Terraform `vm` module → `terraform/modules/`)
 
 | Capability | ktayl implementation |
 |---|---|
@@ -863,7 +910,7 @@ does. Controls:
 - **Spot / B-series** sizing; smallest viable SKU.
 - **Ephemeral per-session** for demo VMs (Terraform `apply`/`destroy` like the cluster).
 - **The real tension:** an **always-on** workload (an RPA bot that must run on a schedule) is a genuine
-  standing cost — size it minimally, deallocate between runs, and **ADR the always-on exception**.
+ standing cost — size it minimally, deallocate between runs, and **ADR the always-on exception**.
 
 ### Fit — the three-substrate picture is now complete
 
@@ -914,9 +961,9 @@ A domain earns its own service if **at least one** is true — otherwise it stay
 > services/repos. "To build" usually = a ktayl-core module. Exceptions = `ktayl-integration` (transverse
 > platform), `ktayl-mdm`, `ktayl-ai-copilot` (full products).
 
-### ktayl-core = the core insurance-administration backbone (the GERAS equivalent)
+### ktayl-core = the core insurance-administration backbone
 
-`ktayl-core` (#28) is the ktayl equivalent of a classic **core insurance-management system** (GERAS-class)
+`ktayl-core` (#28) is the ktayl equivalent of a classic **core insurance-management system**
 — the operational backbone for running industrial insurance across many carrier entities/countries. Its
 scope maps 1:1 onto the six core domains, as a **modular monolith** surrounded by a few
 forcing-function-extracted services + Odoo:
@@ -932,11 +979,11 @@ forcing-function-extracted services + Odoo:
 
 **Three deliberate improvements over a classic monolithic core (the interview points):**
 1. **Modular monolith, not a big ball of mud** — Contract/Premium/Closing are bounded *modules* (Spring
-   Modulith `verify()`), cohesive but not entangled.
+  Modulith `verify()`), cohesive but not entangled.
 2. **Externalized identity, not embedded user-admin** — the "User Administration" domain is replaced by
-   **Entra + ktayl-iam + PBAC** (§2j): centralized, governed, auditable.
+  **Entra + ktayl-iam + PBAC** (§2j): centralized, governed, auditable.
 3. **Finance to a dedicated SoR (Odoo)** — "Closing" isn't bolted into the core; ktayl-core *posts* to Odoo
-   (the gross→finance seam done right).
+  (the gross→finance seam done right).
 
 **Required domain concept to make explicit — the legal-entity / carrier dimension.** A multinational
 insurer runs **many carrier entities** (which entity carries/participates in a policy, coinsurance shares,
@@ -945,18 +992,18 @@ entity boundaries §2j), but the **carrier/entity dimension inside the ktayl-cor
 explicit — a first-class dimension on policy/premium/claim (entity-scoped data + entity-boundary authz),
 not an afterthought. **→ note in the ktayl-core architecture / data model.**
 
-### Reserving (FGU) — case reserve + actuarial reserving, with the ground-up-vs-covered dual value
+### Reserving — case + actuarial, with the ground-up-vs-covered dual value
 
 Claims **reserving** (estimating the insurer's financial exposure on an open claim) is covered at two levels:
 
 | Level | ktayl home |
 |---|---|
-| **Case reserve** (per claim — the FGU "From Ground Up" calc) | **ktayl-claims** (GERAS "Claims = … reserves …") |
+| **Case reserve** (per claim — the ground-up calc) | **ktayl-claims** (the core system's Claims domain: reserves) |
 | **Actuarial / portfolio reserving** (IBNR, ultimate, triangles → pricing) | **FIN-03** + the **C# actuarial/IFRS-17 engine** (§2i carve-out, decision #13) |
 | **Contract-data integration** (limits/deductibles/layers) | **ktayl-claims → ktayl-core `policy` module** (in-process, not manual entry) |
 | **Validation / data-quality / explainability** | domain rules + Grafana/Power BI DQ dashboards + **AI-copilot** reserve-explainability (§2f/§2g) |
 
-**Required domain-model concept — the dual-value reserve (the FGU core insight).** A reserve must capture
+**Required domain-model concept — the dual-value reserve (the ground-up reserving core insight).** A reserve must capture
 **two values, not one**: the **ground-up (total economic) loss** suffered by the customer **and** the
 **covered/insured amount** after applying the policy's **deductible + limit + layers** (pulled from
 ktayl-core policy). Recording only the payable amount (the historical anti-pattern) loses the true loss
@@ -967,8 +1014,8 @@ ktayl-claims reserve model.** The data chain this feeds: **ktayl-claims (ground-
 ### Claim Management — the most-integrated node (validates the architecture) + 2 gaps
 
 `ktayl-claims` consumes from ~12 services and provides to 3 — its full dependency graph lands on decisions
-already made, which **validates** GIP + MDM + async-first. **Consumes:** Policy@Global→ktayl-core `policy` ·
-Partner@Global + MDM + CIS(IDs) + ERIS(FX)→**ktayl-mdm** · ROMe(risk objects)→Submission Hub #27 ·
+already made, which **validates** the integration platform + MDM + async-first. **Consumes:** the policy system→ktayl-core `policy` ·
+a partner-master system + MDM + an identifier service(IDs) + an FX service(FX)→**ktayl-mdm** · a risk-object registry(risk objects)→Submission Hub #27 ·
 Premium-Paid→Billing BILL-01 · Taskmanagement→the BPM engine · DMS + Textmanagement→**ktayl-dms #24** ·
 Tracking→OTel/audit. **Provides:** reserves/payments→**Odoo** · RI data→**ktayl-reinsurance RI-05** ·
 reporting→**Data Platform #5**. **Transport:** APIM→**ktayl-integration INT-01** · Service Bus/Event
@@ -976,43 +1023,43 @@ Hub→**NATS INT-02**. The enterprise wires claims↔everything via **events, no
 real-world proof of the `architecture-strategy.md` async-first rule.
 
 **Two gaps this surfaces:**
-1. **Cumul / accumulation control (CES) — under-named.** Tracking **total exposure accumulation** to a
-   single risk/event/zone (CAT aggregation, aggregate limits), consumed by **both claims and underwriting**.
-   Touched by underwriting "cat" (#12) + risk-eng (#21) but not a **named** capability → make it one
-   (a shared accumulation service/module).
+1. **Cumul / accumulation control (an accumulation service) — under-named.** Tracking **total exposure accumulation** to a
+  single risk/event/zone (CAT aggregation, aggregate limits), consumed by **both claims and underwriting**.
+  Touched by underwriting "cat" (#12) + risk-eng (#21) but not a **named** capability → make it one
+  (a shared accumulation service/module).
 2. **Messaging transport = a §2k managed-vs-self-host call.** Enterprise uses **managed Azure Service Bus +
-   Event Hub**; ktayl defaults **NATS self-hosted** (sovereign/cost-floor). *Verdict: default NATS;
-   ASB/Event Hub only if a managed guarantee is worth the per-op billing.*
+  Event Hub**; ktayl defaults **NATS self-hosted** (sovereign/cost-floor). *Verdict: default NATS;
+  ASB/Event Hub only if a managed guarantee is worth the per-op billing.*
 
 **Evidence artifact:** a **C4 integration diagram** of the claims node + its ~15 dependencies (diagrams-as-code)
 — the `evidence-and-proof.md` system-design interview piece.
 
-### Claim intake (Group-Accident) — multi-channel FNOL → PreClaim → routed claim
+### Claim intake (group-accident) — multi-channel FNOL → PreClaim → routed claim
 
-The "Business Process Group Accident" flow = the **claim-intake workflow**, a composition of existing
+The "Business Process group-accident" flow = the **claim-intake workflow**, a composition of existing
 pieces: FNOL arrives **multi-channel** — via the **customer portal (CIAM §2j, Distribution #13)** *or*
 **email (mailroom §2c `sinistres@`)** *or* phone — all converging into **one intake workflow → one
 PreClaim → routed claim**. Steps: employer-admin verify (BPM human task) → **ktayl-claims** creates the
-PreClaim (ID from ktayl-mdm/CIS) → **BPM engine (#24)** orchestrates verify→policy-handler (coverage check
+PreClaim (ID from ktayl-mdm/an identifier service) → **BPM engine (#24)** orchestrates verify→policy-handler (coverage check
 vs ktayl-core `policy`)→claims-handler, routed by the **§2c gestionnaire routing**; NATS events (INT-02);
 docs via **ktayl-dms #24**.
 
 **Two things to make explicit:**
 1. **Multi-channel FNOL = ONE intake workflow.** The portal (CIAM) and the mailroom (§2c) are two
-   *channels* into the **same** claim-intake path — not two parallel intake systems. Converge them on one
-   PreClaim so they don't diverge.
+  *channels* into the **same** claim-intake path — not two parallel intake systems. Converge them on one
+  PreClaim so they don't diverge.
 2. **PreClaim / provisional-claim state** (the "grey claim number") — a lifecycle state in the ktayl-claims
-   model: provisional → registered.
+  model: provisional → registered.
 
 **The validation (the AI thesis confirmed):** the enterprise notes the technical PreClaim creation is
 automated but the **business workflow stays heavily manual** → its flagged *future automation* = coverage
 verification, document generation, handler assignment, workflow transitions. That is **exactly** what
-ktayl's **AI-copilot (§2f/§2g, the EVE-equivalent) + §2c routing + the BPM engine (#24)** are built to
+ktayl's **AI-copilot (§2f/§2g, the Claims Copilot) + §2c routing + the BPM engine (#24)** are built to
 automate. The enterprise identifies the opportunity; ktayl is architected to deliver it.
 
-### Claim preparation (EVE) = ktayl-ai-copilot's flagship use case (#19)
+### Claim preparation (Claims Copilot) = ktayl-ai-copilot's flagship use case (#19)
 
-The "EVE" AI claim-preparation engine = **`ktayl-ai-copilot` claims-preparation (#19)** — the flagship
+The "Claims Copilot" AI claim-preparation engine = **`ktayl-ai-copilot` claims-preparation (#19)** — the flagship
 use case of the AI platform (§2g) + copilot (§2f). It sits **between FNOL intake (above) and the claims
 handler**: a **9-step prep pipeline** — receive → **extract from docs (OCR/IDP §2f)** → check completeness
 → identify policy (ktayl-core `policy`) → history/duplicates (+ktayl-mdm) → enrich (claims dep graph) →
@@ -1028,9 +1075,9 @@ handler, reduce time-from-claim-to-ready, handler stays responsible* — the cop
 **This is the strongest AI flagship candidate** (ties platform + copilot + IDP + mailroom + claims to one
 production-proven, high-ROI use case).
 
-### Data Platform (GDP) — the analytical layer (self-host dbt, not Snowflake)
+### Data Platform — the analytical layer (self-host dbt, not Snowflake)
 
-The "GDP Snowflake" data platform = **Data Platform #5** (`ktayl-data-platform` = dbt + ingest + Metabase)
+The enterprise analytics warehouse (Snowflake-style) maps to **Data Platform #5** (`ktayl-data-platform` = dbt + ingest + Metabase)
 — the **analytical/reporting** layer (distinct from operational). Flow: **ingest** (the data-provider
 seams — claims/policy/… → "reporting data", via CDC/events or batch) → **transform (dbt** — the
 `schema-erd.md` dbt carve-out: model contracts + `dbt parse`) → **warehouse** → **consume** (Metabase +
@@ -1039,7 +1086,7 @@ evals/datasets** §2g, `agent-evaluation`).
 
 **Confirms the 3-layer data distinction:** operational stores (schema-per-module in ktayl-core) ≠ **MDM**
 (operational golden-record identity) ≠ **Data Platform** (analytical warehouse). §5c's analytical BI reads
-*from* this warehouse (GDP + §5c = warehouse + distribution).
+*from* this warehouse (Data Platform #5 + §5c = warehouse + distribution).
 
 **DECISION (§2k) — warehouse engine = self-hosted dbt, not Snowflake.** Snowflake = managed cloud DW with
 **per-compute billing** (cost trap + non-sovereign). Default = **self-hosted dbt warehouse**
@@ -1047,10 +1094,10 @@ evals/datasets** §2g, `agent-evaluation`).
 on a forcing function** (scale/concurrency the self-host genuinely can't handle). Same per-compute-avoidance
 thread as the rest.
 
-### Underwriting copilot (Lumera) = ktayl-ai-copilot #19, EVE's twin
+### Underwriting copilot = ktayl-ai-copilot #19, the Claims Copilot's twin
 
-"Lumera" (AI cyber-underwriting assistant) = **`ktayl-ai-copilot` underwriting (#19, "souscription v1")**
-— the **underwriting-side twin of EVE (claims-side)**: *Lumera decides whether/how to insure; EVE prepares
+The **Underwriting Copilot** (AI cyber-underwriting assistant) = **`ktayl-ai-copilot` underwriting (#19, "souscription v1")**
+— the **underwriting-side twin of the Claims Copilot (claims-side)**: *the Underwriting Copilot decides whether/how to insure; the Claims Copilot prepares
 the claim.* Both are instances of the **same copilot on the same AI platform (§2g)** — the clearest proof
 §2g is a *platform*, not a point tool. Its parts are all already ours: **multi-agent** (Doc-Classification
 + Risk-Assessment + policy-review) on §2g hosted agents · doc-classification = classifier + **OCR/IDP**
@@ -1060,36 +1107,36 @@ in guidelines (Qdrant §2f) · **Workload Identity** (§2j) · golden-path deplo
 
 **Its 3 limitations validate §2g + name two disciplines:**
 1. *"Two AI runtimes, consolidation open"* → **already resolved by §2g**: Foundry **behind the LiteLLM
-   gateway** = one abstraction (ktayl is ahead of exactly this open question).
+  gateway** = one abstraction (ktayl is ahead of exactly this open question).
 2. *"Checkpointing disabled → can't resume interrupted workflows"* → name **durable agent workflows**:
-   long-running multi-agent orchestration needs **durable state** (LangGraph checkpointer→Postgres, or
-   **Temporal**) — the **agent-side of the workflow-orchestration decision (#24)** + twelve-factor #9.
+  long-running multi-agent orchestration needs **durable state** (LangGraph checkpointer→Postgres, or
+  **Temporal**) — the **agent-side of the workflow-orchestration decision (#24)** + twelve-factor #9.
 3. *"Manifest field requires coordinated producer/consumer changes"* → **versioned contracts**
-   (OpenAPI/AsyncAPI + L3 contract tests — the GIP §2i discipline); the manifest is a contract.
+  (OpenAPI/AsyncAPI + L3 contract tests — the integration platform §2i discipline); the manifest is a contract.
 
-### MedEx — complex-BI claims module + the reserving sophistication ladder
+### Complex-injury claims module + the reserving sophistication ladder
 
-"MedEx" (complex medical-liability / major personal-injury claims) = a **specialized module *inside*
-ktayl-claims**, not a separate service — it **complements** the primary claims system (like MedEx↔Compass),
+Complex **medical-liability / major personal-injury** claims = a **specialized module *inside*
+ktayl-claims**, not a separate service — it **complements** the primary claims system,
 and per modular-monolith-first it's coupled to the claim (no forcing function to extract). Its three parts:
 **extended claim documentation** (a complex-BI claim sub-type with extra attributes) · **PreClaim
 management** (reuses the named PreClaim provisional state, above) · **specialized long-tail reserving** (the
 net-new piece).
 
 **Reserving sophistication ladder (name it — the claim reserve model must support all three):**
-1. **FGU dual-value** — ground-up vs covered, every claim (§2i reserving).
-2. **MedEx long-tail / heads-of-damage** — complex BI runs for *years* with multiple **heads of damage**
-   (future medical · rehabilitation · long-term care · loss of earnings), often **structured/periodic
-   payments (annuities) + discounting** → leans on the **C# actuarial engine (FIN-03)**.
+1. **ground-up reserving dual-value** — ground-up vs covered, every claim (§2i reserving).
+2. **complex-injury long-tail / heads-of-damage** — complex BI runs for *years* with multiple **heads of damage**
+  (future medical · rehabilitation · long-term care · loss of earnings), often **structured/periodic
+  payments (annuities) + discounting** → leans on the **C# actuarial engine (FIN-03)**.
 3. **Actuarial portfolio reserving** — IBNR / ultimate (FIN-03 + C# engine).
 
 So the ktayl-claims reserve is **not a single number** — it carries dual-value + (for complex BI) a
 heads-of-damage long-tail structure.
 
-### Workflow orchestration (BPM) — the Camunda / Contract@Global capability
+### Workflow orchestration (BPM) — the Camunda / a policy-management system capability
 
-Policy/contract management itself (Contract@Global's IPM core — lifecycle, search, data model) is the
-**ktayl-core `policy` module** (the GERAS "Contract" domain above). The one capability it surfaces that
+Policy/contract management itself (a policy-management system's IPM core — lifecycle, search, data model) is the
+**ktayl-core `policy` module** (the core system's Contract domain above). The one capability it surfaces that
 isn't yet named is **workflow orchestration** — the **Camunda** engine driving long-running
 policy-management *processes* (approval chains, multi-step contract modification, cross-department
 coordination, human tasks). Insurance has lots of it: policy approval, underwriting referral, claims
@@ -1120,7 +1167,7 @@ the `software-evaluation` gate and recorded in an ADR. It covers the **horizonta
 | Layer | Home |
 |---|---|
 | **CRM, sales pipeline, contacts/opportunities, partner mgmt** | **Odoo** (adopted) |
-| **Finance / accounting SoR** — GL · AR · AP · partner ledgers · credit terms · financial reports | **Odoo** (CE + OCA) — covers the **CODA + SAP-S/4HANA-finance function** (see mapping) |
+| **Finance / accounting SoR** — GL · AR · AP · partner ledgers · credit terms · financial reports | **Odoo** (CE + OCA) — covers the **a partner-accounts ledger + SAP-S/4HANA-finance function** (see mapping) |
 | Generic back-office (HR, invoicing, project) | **Odoo** modules *(verify CE coverage — see caveats)* |
 | **Insurance LOB** (policy, claims, underwriting, billing, **binders/commissions/co-insurance**) | **ktayl-core** modules — Odoo does **not** do these |
 | Golden records / entity identity | **ktayl-mdm** — Odoo resolves customer/broker IDs against it (no duplicate records) |
@@ -1151,20 +1198,20 @@ cost-floor** → fits the thesis; its integration strength is the stated forcing
 
 **Consequences / caveats to verify in the ADR (honest):**
 1. **Use Odoo Community (CE), NOT Enterprise.** Odoo **Enterprise is per-seat licensing** — the exact trap.
-   Stay on CE to keep the cost-floor/sovereign posture.
+  Stay on CE to keep the cost-floor/sovereign posture.
 2. **Accounting gap on CE.** Recent Odoo moves **full double-entry Accounting/GL to Enterprise**; CE ships
-   *Invoicing*, not full accounting. Dropping ERPNext (which had **full FOSS accounting**) means **verify
-   Odoo CE + OCA community accounting modules cover the finance/GL need** (FIN-05) — or keep GL elsewhere.
-   Don't assume CE = ERPNext's finance depth.
+  *Invoicing*, not full accounting. Dropping ERPNext (which had **full FOSS accounting**) means **verify
+  Odoo CE + OCA community accounting modules cover the finance/GL need** (FIN-05) — or keep GL elsewhere.
+  Don't assume CE = ERPNext's finance depth.
 3. **Deployment = adopted-tool, stateful.** Odoo = Postgres + a filestore → deploy like GLPI/itsm (a
-   standalone/stateful chart, §2h-style), **not** the stateless wrapper; Entra **SSO via OIDC** (Odoo OAuth
-   module), secrets via Key Vault/ESO, data backed up in the daily-rebuild seam.
+  standalone/stateful chart, §2h-style), **not** the stateless wrapper; Entra **SSO via OIDC** (Odoo OAuth
+  module), secrets via Key Vault/ESO, data backed up in the daily-rebuild seam.
 4. **Boundaries:** Odoo = horizontal CRM/back-office; **ktayl-core = insurance LOB**; **ktayl-integration =
-   the integration backbone**. "Odoo integrates well" ≠ "Odoo is the integration platform."
+  the integration backbone**. "Odoo integrates well" ≠ "Odoo is the integration platform."
 5. **Overlap watch:** Odoo also has Helpdesk/ITSM + HR — but **GLPI (#16) stays the ITSM**; don't let Odoo
-   modules silently duplicate an already-adopted tool (reuse-first). Decide per-module which suite owns what.
+  modules silently duplicate an already-adopted tool (reuse-first). Decide per-module which suite owns what.
 6. **Rules to update:** `reuse-first.md` + `architecture-strategy.md` name *ERPNext* as the adopted
-   GL/finance/HR tool ("don't rebuild ERPNext") — those references are now **stale** and must be updated to Odoo.
+  GL/finance/HR tool ("don't rebuild ERPNext") — those references are now **stale** and must be updated to Odoo.
 
 **LOB assurance (→ ktayl-core modules):**
 
@@ -1181,7 +1228,7 @@ cost-floor** → fits the thesis; its integration strength is the stated forcing
 
 | Product (board) | Status | Epics |
 |---|---|---|
-| **Integration** #25 | transverse (stays a product) — the **GIP-equivalent integration *platform*** (3 pillars, composed; see below) | INT-01 API gateway + APIs courtiers · INT-02 event backbone (NATS) · INT-03 ETL/batch · INT-04 MFT/SFTP + EDI → **INT-01** |
+| **Integration** #25 | transverse (stays a product) — the **the integration platform-equivalent integration *platform*** (3 pillars, composed; see below) | INT-01 API gateway + APIs courtiers · INT-02 event backbone (NATS) · INT-03 ETL/batch · INT-04 MFT/SFTP + EDI → **INT-01** |
 | **MDM** #20 | BMAD Path C (brief sign-off) | Golden records dédupliqués + lookup APIs (clients/courtiers/entités assurées/sites) + référentiels; **thin-slice = résoudre les entités d'une submission → IDs golden** |
 | **AI Copilot** #19 | BMAD Path C (brief) | Système IA qui prend/exécute des décisions métier validées+auditées (souscription → sinistres); **test de différenciation : chaque capacité doit être une chose qu'Open WebUI ne peut structurellement pas faire** (sinon → Knowledge Assistant #18, pas de "chat-sur-documents"); socle LiteLLM·Qdrant·Langfuse·Ragas·agents·Presidio·MLflow → **souscription v1** |
 
@@ -1191,13 +1238,13 @@ cost-floor** → fits the thesis; its integration strength is the stated forcing
 > (low prio, M365-native option). Each is AI-Act-tiered + eval'd before build (§2g); a RAG-chat use case is a
 > scoped **ktayl Assist §2f**, not a new agent.
 
-### ktayl-integration = the integration platform (GIP), composed not bought
+### ktayl-integration = the integration platform, composed not bought
 
-`ktayl-integration` (#25) is not just runtime plumbing — it's the **integration *platform*** (the GIP
-equivalent): a shared, standardized, reusable integration capability so teams don't each rebuild API auth,
+`ktayl-integration` (#25) is not just runtime plumbing — it's the **integration *platform***: a shared,
+standardized, reusable integration capability so teams don't each rebuild API auth,
 comms, error-handling, monitoring and docs. **3 pillars, each already homed — composed, not a new product:**
 
-| GIP pillar | ktayl home |
+| Integration-platform pillar | ktayl home |
 |---|---|
 | **Infrastructure** — API gateway · event backbone · ETL/MFT · observability · **API catalogue** | `ktayl-integration` INT-01..04 + Grafana obs + **Backstage** (`kind:API` catalogue) |
 | **Tooling** — self-service · API clients · **interface description languages** | **Backstage** scaffolder (§2e) + the committed **OpenAPI/AsyncAPI** contracts (SA #8) |
@@ -1207,7 +1254,7 @@ comms, error-handling, monitoring and docs. **3 pillars, each already homed — 
 external **Kong OSS** gateway is added **only at the INT-01 trigger** (a real external API surface) —
 east-west internal is already solved (Cilium + Entra). Don't buy an APIM product.
 
-**Boundary (the GIP-vs-RiApps line):** `ktayl-integration` provides the **reusable** integration platform;
+**Boundary (platform vs domain-specific integration):** `ktayl-integration` provides the **reusable** integration platform;
 **business-specific** integration logic (e.g. prepare/validate/transmit reinsurance data) lives in the
 **domain** (`ktayl-reinsurance` RI-05), **not** in the platform. Reusable → platform; domain-specific → the domain.
 
@@ -1269,21 +1316,21 @@ The ktayl enterprise profile is **architecture "B — Entra ID only"**: **no on-
 are browser-first behind **Entra SSO + MFA**, identity *is* the perimeter.
 
 - **Substrate note:** Entra ID is the IdP on the **Azure lab**; the always-on **Contabo** showcase uses
-  **Authentik** (same env-agnostic image, OIDC issuer per-env). Both are pure OIDC — no AD DS either way.
+ **Authentik** (same env-agnostic image, OIDC issuer per-env). Both are pure OIDC — no AD DS either way.
 - **Same-tenant check (do this):** the M365 Business Basic trial tenant
-  (`andreyvankanmegne.onmicrosoft.com`) and the Azure subscription's Entra should be the **same tenant**
-  so the EnterpriseMail AI app registration, golden-path RBAC and branch tenants share one identity plane.
-  Verify `az account show` vs the M365 admin center; if separate → a consolidation **ADR**.
+ (`andreyvankanmegne.onmicrosoft.com`) and the Azure subscription's Entra should be the **same tenant**
+ so the EnterpriseMail AI app registration, golden-path RBAC and branch tenants share one identity plane.
+ Verify `az account show` vs the M365 admin center; if separate → a consolidation **ADR**.
 - **LDAP/Kerberos escape hatch (need-first):** if a future legacy/COTS VM app (§2h) genuinely needs LDAP /
-  Kerberos / Windows domain-join, the answer is **Entra Domain Services** (a managed domain fronting
-  Entra) — **not** standing up AD DS. ADR-gated, only when a real app forces it.
+ Kerberos / Windows domain-join, the answer is **Entra Domain Services** (a managed domain fronting
+ Entra) — **not** standing up AD DS. ADR-gated, only when a real app forces it.
 
 ### The IGA: why Entra alone isn't enough for a regulated insurer
 
 Entra governs access to *Entra-connected* apps and *login*. It does **not**, on its own:
 1. govern the **internal roles** of every non-Entra system (ktayl-core modules, GLPI, ERPNext, Grafana,
-   ArgoCD, databases) — IGA sits **above** them as the single entitlement source of truth and
-   **provisions/deprovisions** into each (SCIM/connectors);
+  ArgoCD, databases) — IGA sits **above** them as the single entitlement source of truth and
+  **provisions/deprovisions** into each (SCIM/connectors);
 2. run **JML** (joiner-mover-leaver) across the *whole* estate from one role model;
 3. run **access-certification** recertification campaigns (a DORA / Solvency II / audit requirement);
 4. enforce **Separation of Duties** (block "can create *and* approve a payment");
@@ -1335,19 +1382,19 @@ ownership + SoD + **approval-limit** checks, and §2b has the claim-payment Appr
 
 **DECISION — scale to the architecture (need-first / YAGNI):**
 - **`ktayl-core` (monolith) → an *in-process* policy layer, NOT a network PDP.** A per-action synchronous
-  call to an external PBAC service across the monolith is a chatty anti-pattern (`architecture-strategy.md`).
-  Use **Spring Security + policies-as-data** or an **embedded** engine (OPA/Rego, Cedar, or Casbin) — the
-  decision point lives in-process.
+ call to an external PBAC service across the monolith is a chatty anti-pattern (`architecture-strategy.md`).
+ Use **Spring Security + policies-as-data** or an **embedded** engine (OPA/Rego, Cedar, or Casbin) — the
+ decision point lives in-process.
 - **Externalize to a shared PDP only on a forcing function** — when **≥2 services** (ktayl-core +
-  ktayl-reinsurance C# + underwriting Python) must share the *same* policies → stand up a shared **OPA /
-  OpenFGA** PDP (FOSS, self-hosted, sovereign). One-or-two services ≠ a platform.
+ ktayl-reinsurance C# + underwriting Python) must share the *same* policies → stand up a shared **OPA /
+ OpenFGA** PDP (FOSS, self-hosted, sovereign). One-or-two services ≠ a platform.
 - **Litmus** (the doc's own): two fixed roles → RBAC suffices; multi-condition (limits, entity boundaries,
-  ownership) → policy-as-data. Insurance is clearly the latter → **embed now, externalize on the forcing function.**
+ ownership) → policy-as-data. Insurance is clearly the latter → **embed now, externalize on the forcing function.**
 
 ### Customer identity (CIAM) ≠ workforce identity — two planes, never mixed
 
 The internal identity above (Entra + ktayl-iam + PBAC) is **workforce** identity — employees. A
-**customer-facing portal** (corporate insureds + their employees — the "Business Portal" surface) needs
+**customer-facing portal** (corporate insureds + their employees — the "customer portal" surface) needs
 **CIAM (Customer Identity & Access Management)**, an **architecturally separate plane**. External customers
 **never** go in the workforce Entra tenant.
 
@@ -1379,9 +1426,9 @@ crypto/protocol correctness. **Entra External ID** (managed CIAM, free MAU tier)
 operating the engine isn't worth it (the managed-vs-self-host call, §2k). *"Own the differentiated layer,
 adopt the commodity"* = the senior pattern; *"I built my own CIAM engine"* = the junior red flag.
 
-### Deliberate scope-out — AD-account helpdesk tooling (IPMP / ActiveRoles class)
+### Deliberate scope-out — AD-account helpdesk tooling (an AD-account helpdesk tool / ActiveRoles class)
 
-**An AD-account helpdesk-delegation tool (the IPMP / Quest-ActiveRoles class — search user · reset
+**An AD-account helpdesk-delegation tool (the an AD-account helpdesk tool / Quest-ActiveRoles class — search user · reset
 password · unlock account) is OUT of scope** — a documented, justified exclusion, not a gap (same style
 as the BYOD/MDM endpoint scope-out in `project-governance.md`).
 
@@ -1394,7 +1441,7 @@ barely occurs. Adopting it would be standing up a bolt-on for a problem the arch
 (reuse-first / need-first both fail).
 
 **Revisit trigger:** even if a legacy VM app later forces **Entra Domain Services** (the LDAP escape hatch
-above), Entra still manages those accounts — an IPMP-class tool only becomes relevant if ktayl ever ran a
+above), Entra still manages those accounts — an an AD-account helpdesk tool-class tool only becomes relevant if ktayl ever ran a
 real **on-prem AD DS** fleet, which the BYOD/cloud-first design deliberately avoids.
 
 ## 2k. Cloud-managed vs self-host on AKS — the decision discipline (cost-controlled)
@@ -1452,9 +1499,9 @@ exactly what separates a cloud **expert** from someone who can only wire managed
 **The governing principle for building the whole IS.** In most enterprises systems are **fragmented** —
 islands that don't talk — so **ops/production teams carry the burden**: swivel-chair between consoles,
 re-key data between systems, reconcile duplicates, chase broken cross-system processes by hand. *Every*
-enterprise reference examined here named fragmentation as **the** problem (GERAS/Contract@Global "manual
-coordination", GDP "fragmented data", RiApps "manual extract/transform/transfer", GIP "fragmented
-integrations"). So a hard build rule: **every new system is built to integrate and automate from day one —
+enterprise reference examined here named fragmentation as **the** problem (core systems + policy systems → "manual
+coordination", data platforms → "fragmented data", reinsurance integration → "manual extract/transform/transfer", integration
+layers → "fragmented integrations"). So a hard build rule: **every new system is built to integrate and automate from day one —
 never a standalone island.** An IS is judged by how well its parts **connect + automate**, not by how many
 systems it has. **Cohesion over collection.**
 
@@ -1462,7 +1509,7 @@ systems it has. **Cohesion over collection.**
 
 | Fragmentation symptom | The mechanism that closes it |
 |---|---|
-| point-to-point integration spaghetti | **GIP / ktayl-integration** (§2i) — one gateway + **event backbone (NATS)**; systems **react to events**, not sync chains |
+| point-to-point integration spaghetti | **the integration platform / ktayl-integration** (§2i) — one gateway + **event backbone (NATS)**; systems **react to events**, not sync chains |
 | duplicate data / reconciliation toil | **ktayl-mdm** golden records — one source of truth per entity |
 | per-system logins | **Entra SSO + PBAC** (§2j) — one identity/authz plane |
 | too many services to operate | **modular-monolith-first** (§2i) — fewer moving parts |
@@ -1496,77 +1543,77 @@ re-scope it.** (These become part of the SA integration/data-flow artefact #6.)
 ### The cohesion diagram — the whole IS as one integrated graph
 
 The anti-fragmentation principle, visualized: **every channel and system connects *through* the
-integration + identity spine** (GIP events + MDM + Entra), and **AI + BPM automate the handoffs** — so the
+integration + identity spine** (the integration gateway + events + MDM + Entra), and **AI + BPM automate the handoffs** — so the
 IS is one cohesive graph, not islands. *(Logical/conceptual view — not a liveness claim. Solid = request;
 dashed = business event, async via NATS.)*
 
 ```mermaid
 flowchart TB
-  classDef spine fill:#e8f0fe,stroke:#1a73e8,stroke-width:2px;
-  classDef ai fill:#fff3e0,stroke:#ef6c00;
+ classDef spine fill:#e8f0fe,stroke:#1a73e8,stroke-width:2px;
+ classDef ai fill:#fff3e0,stroke:#ef6c00;
 
-  subgraph CH[Channels — one front door each]
-    direction LR
-    MR[Mailroom §2c<br/>FNOL / correspondence]
-    CP[Customer portal<br/>CIAM §2j]
-    BP[Broker portal #13]
-    IN[Intranet §2d]
-  end
+ subgraph CH[Channels — one front door each]
+  direction LR
+  MR[Mailroom §2c<br/>FNOL / correspondence]
+  CP[Customer portal<br/>CIAM §2j]
+  BP[Broker portal #13]
+  IN[Intranet §2d]
+ end
 
-  subgraph SPINE[Integration + identity spine — the anti-fragmentation core]
-    direction LR
-    GIP[GIP · ktayl-integration<br/>API gateway + NATS events]
-    MDM[(ktayl-mdm<br/>golden records)]
-    ID[Entra SSO · IGA · PBAC]
-    BPM[BPM / workflow #24]
-  end
+ subgraph SPINE[Integration + identity spine — the anti-fragmentation core]
+  direction LR
+  IGW[ktayl-integration<br/>API gateway + NATS events]
+  MDM[(ktayl-mdm<br/>golden records)]
+  ID[Entra SSO · IGA · PBAC]
+  BPM[BPM / workflow #24]
+ end
 
-  subgraph CORE[ktayl-core — insurance LOB backbone]
-    direction LR
-    POL[Policy]
-    BILL[Billing]
-    UW[Underwriting]
-    CL[Claims · MedEx · reserving]
-    RI[Reinsurance #22]
-  end
+ subgraph CORE[ktayl-core — insurance LOB backbone]
+  direction LR
+  POL[Policy]
+  BILL[Billing]
+  UW[Underwriting]
+  CL[Claims · complex-injury · reserving]
+  RI[Reinsurance #22]
+ end
 
-  subgraph SYS[Adopted / shared systems]
-    direction LR
-    ODOO[Odoo<br/>finance SoR · GL/AR/AP]
-    DMS[ktayl-dms #24]
-    GLPI[GLPI ITSM #16]
-    DP[Data Platform #5<br/>dbt warehouse]
-  end
+ subgraph SYS[Adopted / shared systems]
+  direction LR
+  ODOO[Odoo<br/>finance SoR · GL/AR/AP]
+  DMS[ktayl-dms #24]
+  GLPI[GLPI ITSM #16]
+  DP[Data Platform #5<br/>dbt warehouse]
+ end
 
-  subgraph AIP[AI platform §2g — augments, HITL]
-    direction LR
-    EVE[EVE claims copilot]
-    LUM[Lumera UW copilot]
-    AG[Agents: compliance · recon · helpdesk]
-  end
+ subgraph AIP[AI platform §2g — augments, HITL]
+  direction LR
+  CCP[Claims Copilot]
+  UWC[Underwriting Copilot]
+  AG[Agents: compliance · recon · helpdesk]
+ end
 
-  OBS[One observability pane<br/>Grafana + Langfuse]
+ OBS[One observability pane<br/>Grafana + Langfuse]
 
-  CH -->|request| GIP
-  GIP -.routes / events.-> CORE
-  CORE -.business events.-> GIP
-  GIP -.events.-> SYS
-  CL -.reserves · payments.-> ODOO
-  RI -.cessions.-> ODOO
-  CORE -.reporting.-> DP
-  EVE -.prepares.-> CL
-  LUM -.prepares.-> UW
-  AG -->|acts via| GIP
-  MDM -.resolves.-> CORE
-  MDM -.resolves.-> SYS
-  ID -.gates.-> CH
-  ID -.gates.-> CORE
-  BPM -.orchestrates.-> CORE
-  OBS -.-> CORE
-  OBS -.-> AIP
+ CH -->|request| IGW
+ IGW -.routes / events.-> CORE
+ CORE -.business events.-> IGW
+ IGW -.events.-> SYS
+ CL -.reserves · payments.-> ODOO
+ RI -.cessions.-> ODOO
+ CORE -.reporting.-> DP
+ CCP -.prepares.-> CL
+ UWC -.prepares.-> UW
+ AG -->|acts via| IGW
+ MDM -.resolves.-> CORE
+ MDM -.resolves.-> SYS
+ ID -.gates.-> CH
+ ID -.gates.-> CORE
+ BPM -.orchestrates.-> CORE
+ OBS -.-> CORE
+ OBS -.-> AIP
 
-  class GIP,MDM,ID,BPM spine
-  class EVE,LUM,AG ai
+ class IGW,MDM,ID,BPM spine
+ class CCP,UWC,AG ai
 ```
 
 **Committed evidence poster (C4 container / technology-topology view)** — diagrams-as-code (mingrammer
@@ -1629,9 +1676,9 @@ principal flow · dashed orange = async business event (NATS) · dashed grey = b
 | AKS (Path B) | **ephemeral only** | obey `down.sh` + `nightly-destroy` (ADR-0004) |
 
 - A standalone Python app calling Graph does **not** need Power Automate Premium. Calling your Python
-  API **through** a premium Power Automate connector **does**.
+ API **through** a premium Power Automate connector **does**.
 - **Decide before 2027-01-24:** renew (paid) or export everything (solutions, Power BI `.pbix`, docs)
-  and keep only the trial-independent Python/AI/AKS portfolio. Record the decision in an ADR.
+ and keep only the trial-independent Python/AI/AKS portfolio. Record the decision in an ADR.
 
 ### 5b. Licensing lifecycle — 25-user trial → 1-user production (design for the cliff)
 
@@ -1642,7 +1689,7 @@ costs you *nothing functional*. It can — if you decouple three things that beg
 | Concern | Trial (25 users) | Production (1 user) | Why it survives |
 |---|---|---|---|
 | **Shared mailbox** | free | **still free** | shared mailboxes never consume a license |
-| **Mailbox ingestion (read)** | delegated via a user is fine | **app-only Graph** (app registration + client credentials) | app-only auth needs **0 user licenses** — it is not a person |
+| **Mailbox ingestion (read)** | delegated via user is fine | **app-only Graph** (app registration + client credentials) | app-only auth needs **0 user licenses** — it is not a person |
 | **Routing / assignment** | real gestionnaire users get queues | gestionnaires become **reference data** (`RoutingRules` + an assignee list); the 1 human triages | assignment is a **SharePoint data field**, not an Exchange delegation |
 | **Power Apps / Automate** | up to 25 users can use it | the **1 licensed user** operates the app; that user **owns** the flows | standard connectors are per-user; one owner is enough to run the ops app |
 | **Replies "as" the mailbox** | any delegated user | the 1 user has **Send As** on the shared mailbox | Send As is a permission, not a license |
@@ -1655,7 +1702,7 @@ Policy** bound only to the sinistres/claims shared mailbox(es):
 
 ```powershell
 New-ApplicationAccessPolicy -AppId <app-id> -PolicyScopeGroupId sinistres@yourtenant.com `
-  -AccessRight RestrictAccess -Description "EnterpriseMail AI → sinistres mailbox only"
+ -AccessRight RestrictAccess -Description "EnterpriseMail AI → sinistres mailbox only"
 ```
 
 **So the production shape (post-trial, €-minimal):** shared mailboxes (free) → **app-only Graph**
@@ -1691,16 +1738,16 @@ cost-floor tenant; know it exists, don't buy it for this.
 
 **The rule for this project (priority order):**
 1. **Operational numbers live in Power Apps, not Power BI** — queue counts, aged backlog, SLA breaches,
-   per-gestionnaire load are live reads over SharePoint under the license you already have; write-back
-   (assign/approve/status) lives here too. *No Power BI seat for what employees use daily.*
+  per-gestionnaire load are live reads over SharePoint under the license you already have; write-back
+  (assign/approve/status) lives here too. *No Power BI seat for what employees use daily.*
 2. **Power BI = analyst/management layer only** — author in **Desktop** (free); distribute the cheap
-   way: **scheduled PDF/snapshot export to SharePoint**. Add **one** Pro seat (~$14/mo) later *only* if a
-   live link is genuinely required.
+  way: **scheduled PDF/snapshot export to SharePoint**. Add **one** Pro seat (~$14/mo) later *only* if a
+  live link is genuinely required.
 3. **Streamlit/FastAPI = the portfolio-strongest option** — you already run Python + Postgres + AKS in
-   this lab. A Streamlit operational dashboard reading the ticket store directly, with RBAC at the app
-   layer, serves all-staff BI at **zero per-seat cost**, shows data-engineering skill, and gives
-   recruiters a **live URL** (stronger than a report they can't open without a license). Deploy on the
-   ephemeral AKS lab (`workloads/`) or the Contabo showcase.
+  this lab. A Streamlit operational dashboard reading the ticket store directly, with RBAC at the app
+  layer, serves all-staff BI at **zero per-seat cost**, shows data-engineering skill, and gives
+  recruiters a **live URL** (stronger than a report they can't open without a license). Deploy on the
+  ephemeral AKS lab (`workloads/`) or the Contabo showcase.
 
 **Data-store upgrade (→ ADR).** SharePoint-as-ticket-store is fine for the trial/demo, but both Power BI
 and Streamlit are far nicer over a **real database**. Since the lab already runs **Postgres**, the
@@ -1739,122 +1786,126 @@ Then **MS-900**, **SC-900**, and later **PL-400** (Power Platform Developer). Bu
 ## 8. Open decisions to confirm (→ ADRs)
 
 1. **Run location of the Python service** — local only (Path A) vs AKS GitOps (Path B). *Recommend: A
-   now, B as one lab-day stretch.*
+  now, B as one lab-day stretch.*
 2. **Delegated vs app-only Graph permissions** — start delegated for the week-1 prototype, but plan to
-   **flip ingestion to app-only** (Application Access Policy scoped to the sinistres mailbox) because
-   that is what makes the 1-user production model work (§5b). *ADR when you flip.*
+  **flip ingestion to app-only** (Application Access Policy scoped to the sinistres mailbox) because
+  that is what makes the 1-user production model work (§5b). *ADR when you flip.*
 3. **Renew or export at trial end** — decide by week 3 so week 4 can export cleanly.
 4. **IaC coverage of M365** — Entra pieces → Terraform (`azuread`); Exchange/SharePoint → PnP/Graph
-   PowerShell scripts (no clean Terraform path). *Accepted split.*
+  PowerShell scripts (no clean Terraform path). *Accepted split.*
 5. **Ticket store** — SharePoint List for the trial/demo vs **Postgres** for production BI (§5c). *Start
-   SharePoint; ADR the move to Postgres when Power BI/Streamlit analytics warrant it.*
+  SharePoint; ADR the move to Postgres when Power BI/Streamlit analytics warrant it.*
 6. **BI distribution** — Power Apps (operational, free) + Power BI Desktop (analyst) + Streamlit
-   (broad/portfolio); **no embedded Pro report** (§5c). *ADR the three-layer split.*
+  (broad/portfolio); **no embedded Pro report** (§5c). *ADR the three-layer split.*
 7. **Branch tenancy & residency** — namespace-per-branch on one regional cluster (default) vs
-   **cluster-per-region** when a regulator forces in-country data (§2e). *Start namespace-per-branch;
-   ADR the move to a per-region cluster only when residency demands it (need-first).*
+  **cluster-per-region** when a regulator forces in-country data (§2e). *Start namespace-per-branch;
+  ADR the move to a per-region cluster only when residency demands it (need-first).*
 8. **ktayl Assist — permission-aware retrieval** (§2f) — security trimming by Entra group is a hard
-   requirement, not a feature. *ADR the trimming model + the leak-eval.*
+  requirement, not a feature. *ADR the trimming model + the leak-eval.*
 9. **ktayl Assist — index licensing** — serving M365-sourced content to Entra users without M365 seats
-   (§2f). *ADR after verifying tenant licensing terms; frame as internal knowledge tool.*
+  (§2f). *ADR after verifying tenant licensing terms; frame as internal knowledge tool.*
 10. **ktayl AI Platform — substrate** (§2g) — **DECIDED: Azure AI Foundry + Azure OpenAI**, with the
-   **LiteLLM gateway kept in front as the hard-budget enforcement layer** (pay-go not PTU, model
-   allow-list, Qdrant for RAG, minimal PEs, Langfuse spend obs). *ADR: Foundry + gateway-enforced caps.*
+  **LiteLLM gateway kept in front as the hard-budget enforcement layer** (pay-go not PTU, model
+  allow-list, Qdrant for RAG, minimal PEs, Langfuse spend obs). *ADR: Foundry + gateway-enforced caps.*
 11. **VM Platform scope** (§2h) — **containers-first**; a VM is allowed only on a forcing function
-   (Windows/RPA, legacy, vendor appliance, un-containerizable DB). *ADR each VM workload + any always-on
-   VM cost exception.*
+  (Windows/RPA, legacy, vendor appliance, un-containerizable DB). *ADR each VM workload + any always-on
+  VM cost exception.*
 12. **VM app-hosting justification** (§2h) — hosting an *app* on a VM over AKS requires an ADR citing one
-   gate reason (vendor-certified-OS, host-bound license, Windows/GUI, non-containerizable monolith,
-   lift-and-shift, kernel access); *"simpler for one app" is not valid.* Lift-and-shift records a
-   containerize-later trigger.
+  gate reason (vendor-certified-OS, host-bound license, Windows/GUI, non-containerizable monolith,
+  lift-and-shift, kernel access); *"simpler for one app" is not valid.* Lift-and-shift records a
+  containerize-later trigger.
 13. **Service extraction vs ktayl-core module** (§2i) — modular-monolith-first; extract only on a
-   forcing function (the 6-reason test), language follows the reason. *DECIDED: integration→Go, mdm→Go,
-   ai-copilot→Python, actuarial/IFRS-17 + reinsurance→C# carve-outs; rest stay modules. ADR each
-   extraction + the 4 independence contracts.*
+  forcing function (the 6-reason test), language follows the reason. *DECIDED: integration→Go, mdm→Go,
+  ai-copilot→Python, actuarial/IFRS-17 + reinsurance→C# carve-outs; rest stay modules. ADR each
+  extraction + the 4 independence contracts.*
 14. **Identity model** (§2j) — **DECIDED: Entra-ID-only IdP** (no AD DS; Entra Domain Services as the
-   need-first LDAP escape hatch). *Verify M365-trial-tenant == Azure Entra tenant (ADR if separate).*
+  need-first LDAP escape hatch). *Verify M365-trial-tenant == Azure Entra tenant (ADR if separate).*
 15. **IGA: MidPoint vs Entra P2 Governance** (§2j) — self-hosted **MidPoint (ktayl-iam)** over per-seat
-   Entra P2 (sovereign/cost-floor, governs all systems). *Need-first: start Entra-groups + role catalog;
-   ADR the MidPoint adoption when entitlement/audit need is real.*
+  Entra P2 (sovereign/cost-floor, governs all systems). *Need-first: start Entra-groups + role catalog;
+  ADR the MidPoint adoption when entitlement/audit need is real.*
 16. **Business-apps suite: Odoo (self-hosted CE), ERPNext dropped** (§2i) — **DECIDED** for integration
-   capacity; FOSS/sovereign (not Dynamics per-seat). **Odoo is also the finance/accounting SoR** (covers the
-   CODA + SAP-finance function; ktayl-core billing posts to it via API; ktayl-mdm feeds partner identity).
-   *ADR must: pin **CE not EE**, verify **CE + OCA** accounting covers the required GL/AR/AP reports, scope
-   which Odoo modules (vs GLPI ITSM / ktayl-core LOB), wire Entra OIDC SSO + MDM resolver, and update the
-   ERPNext references in `reuse-first.md` + `architecture-strategy.md`.*
+  capacity; FOSS/sovereign (not Dynamics per-seat). **Odoo is also the finance/accounting SoR** (covers the
+  a partner-accounts ledger + SAP-finance function; ktayl-core billing posts to it via API; ktayl-mdm feeds partner identity).
+  *ADR must: pin **CE not EE**, verify **CE + OCA** accounting covers the required GL/AR/AP reports, scope
+  which Odoo modules (vs GLPI ITSM / ktayl-core LOB), wire Entra OIDC SSO + MDM resolver, and update the
+  ERPNext references in `reuse-first.md` + `architecture-strategy.md`.*
 17. **CI/CD Workflow Library** (§2e) — adopt a shared org **`.github`/`ci-workflows`** repo of reusable
-   workflows + composite actions + SHA-pinned approved actions = the golden-path CI backbone (the BMAD-sync
-   thin-caller model generalised). *WET-first (extract on 3rd repeat); consumers pin `@v1`/SHA, never `@main`.*
+  workflows + composite actions + SHA-pinned approved actions = the golden-path CI backbone (the BMAD-sync
+  thin-caller model generalised). *WET-first (extract on 3rd repeat); consumers pin `@v1`/SHA, never `@main`.*
 18. **PBAC — fine-grained runtime authorization** (§2j) — the **third authz layer** (authN → IGA → **PBAC**
-   → enforce); **distinct from PIM** (privileged JIT elevation, an IGA slice). **DECIDED: embed in-process**
-   (Spring Security / OPA / Cedar / Casbin) in ktayl-core; **externalize to a shared OPA/OpenFGA PDP only on
-   a forcing function** (≥2 services sharing policy). *ADR when externalized.*
-19. **Integration platform (GIP) = ktayl-integration, composed** (§2i) — the integration *platform* = 3
-   pillars (Infrastructure/Tooling/Guidelines) composed from **ktayl-integration + Backstage + the
-   OpenAPI/AsyncAPI standard + the Workflow Library**; **compose-not-buy** (Entra+Backstage+Cilium; Kong OSS
-   only at the INT-01 trigger). *Boundary: reusable→platform, business-specific→the domain (RI-05).*
+  → enforce); **distinct from PIM** (privileged JIT elevation, an IGA slice). **DECIDED: embed in-process**
+  (Spring Security / OPA / Cedar / Casbin) in ktayl-core; **externalize to a shared OPA/OpenFGA PDP only on
+  a forcing function** (≥2 services sharing policy). *ADR when externalized.*
+19. **Integration platform = ktayl-integration, composed** (§2i) — the integration *platform* = 3
+  pillars (Infrastructure/Tooling/Guidelines) composed from **ktayl-integration + Backstage + the
+  OpenAPI/AsyncAPI standard + the Workflow Library**; **compose-not-buy** (Entra+Backstage+Cilium; Kong OSS
+  only at the INT-01 trigger). *Boundary: reusable→platform, business-specific→the domain (RI-05).*
 20. **Managed-vs-self-host decision discipline** (§2k) — use Azure broadly to build cloud expertise, but
-   **always cost-controlled**; **managed** when free/cheap + undifferentiated, **self-host on AKS** when
-   high-fixed-cost / sovereignty / the-lesson-is-self-host / always-on-cheaper. *Every service choice records
-   the verdict + cost + exit in its ADR; the expert skill is knowing when to say no.*
-21. **ktayl-core = the GERAS-equivalent core insurance backbone** (§2i) — the 6 core domains map onto
-   ktayl-core modules + extracted services + Odoo; identity externalized (Entra/IGA/PBAC). *Required: make
-   the **legal-entity/carrier dimension** first-class in the ktayl-core domain model (entity-scoped data +
-   PBAC entity boundaries) — the one implicit gap.*
+  **always cost-controlled**; **managed** when free/cheap + undifferentiated, **self-host on AKS** when
+  high-fixed-cost / sovereignty / the-lesson-is-self-host / always-on-cheaper. *Every service choice records
+  the verdict + cost + exit in its ADR; the expert skill is knowing when to say no.*
+21. **ktayl-core = the core insurance backbone** (§2i) — the 6 core domains map onto
+  ktayl-core modules + extracted services + Odoo; identity externalized (Entra/IGA/PBAC). *Required: make
+  the **legal-entity/carrier dimension** first-class in the ktayl-core domain model (entity-scoped data +
+  PBAC entity boundaries) — the one implicit gap.*
 22. **CIAM (customer identity) — separate plane, self-host-and-extend** (§2j) — a customer portal needs
-   **CIAM distinct from workforce IAM** (never in the workforce tenant). **DECIDED: self-host Keycloak/
-   Authentik as the engine + build the differentiated layer on top (flows/portal/provisioning/MDM);
-   NEVER build the auth engine from scratch** (reportable-PII risk + junior red flag; `application-security.md`).
-   *Entra External ID = managed alternative (§2k). Customer portal = external twin of the intranet (§2d),
-   Distribution #13 surface, MDM-resolved customers.*
-23. **Reserving (FGU) — dual-value reserve model** (§2i) — case reserve in **ktayl-claims** + actuarial
-   reserving in **FIN-03/C# engine**; contract terms from the ktayl-core policy module. *Required: the
-   reserve model is **dual-value — ground-up (total loss) AND covered amount** (after deductible/limit/
-   layers), not payable-only; feeds claims→actuarial→underwriting. Explainability via AI-copilot.*
-24. **Workflow orchestration (BPM) — Contract@Global/Camunda capability** (§2i) — policy mgmt = ktayl-core
-   `policy` module; the new piece = BPM for long-running human-task processes. **DECIDED: embed Camunda 7
-   Community / Flowable *in* ktayl-core (Spring, in-process), NOT a sync orchestration service; externalize
-   to Temporal/Zeebe only on a forcing function.** *Litmus: long-running + human tasks + auditable BPMN →
-   engine; else in-process (need-first).*
+  **CIAM distinct from workforce IAM** (never in the workforce tenant). **DECIDED: self-host Keycloak/
+  Authentik as the engine + build the differentiated layer on top (flows/portal/provisioning/MDM);
+  NEVER build the auth engine from scratch** (reportable-PII risk + junior red flag; `application-security.md`).
+  *Entra External ID = managed alternative (§2k). Customer portal = external twin of the intranet (§2d),
+  Distribution #13 surface, MDM-resolved customers.*
+23. **Reserving — dual-value reserve model** (§2i) — case reserve in **ktayl-claims** + actuarial
+  reserving in **FIN-03/C# engine**; contract terms from the ktayl-core policy module. *Required: the
+  reserve model is **dual-value — ground-up (total loss) AND covered amount** (after deductible/limit/
+  layers), not payable-only; feeds claims→actuarial→underwriting. Explainability via AI-copilot.*
+24. **Workflow orchestration (BPM) — policy-mgmt/Camunda capability** (§2i) — policy mgmt = ktayl-core
+  `policy` module; the new piece = BPM for long-running human-task processes. **DECIDED: embed Camunda 7
+  Community / Flowable *in* ktayl-core (Spring, in-process), NOT a sync orchestration service; externalize
+  to Temporal/Zeebe only on a forcing function.** *Litmus: long-running + human tasks + auditable BPMN →
+  engine; else in-process (need-first).*
 25. **Claims dependency graph (Claim Management) — 2 gaps** (§2i) — ktayl-claims' ~15 deps validate
-   GIP/MDM/async-first. *(a) **Cumul/accumulation control (CES)** is under-named → name it a shared
-   capability (claims + underwriting consume it). (b) Messaging transport = **§2k**: default **NATS
-   self-hosted**, managed Azure Service Bus/Event Hub only if worth the per-op billing. (c) build the
-   claims **C4 integration diagram** as evidence.*
-26. **Claim intake (Group-Accident) — multi-channel FNOL** (§2i) — portal (CIAM) + mailroom (§2c) + phone
-   converge on **one intake workflow → one PreClaim → BPM-routed claim**. *Make multi-channel-FNOL=one-workflow
-   + the **PreClaim provisional state** explicit; the enterprise's "future automation" (coverage/doc/
-   assignment/transitions) = the ktayl AI-copilot + §2c routing + BPM value prop.*
-27. **Claim preparation (EVE) = ktayl-ai-copilot flagship (#19)** (§2i) — the 9-step prep pipeline between
-   FNOL intake and the handler; its 5 challenges = the codified AI guardrails (OCR/IDP · integration ·
-   evals · citations+Langfuse · HITL). **DECIDED: the AI flagship use case** (ties platform §2g + copilot
-   §2f + IDP + mailroom §2c + claims). *Agentic + HITL, not chat-on-docs; augment-the-handler, human decides.*
-28. **Data Platform (GDP) — self-host dbt warehouse, not Snowflake** (§2i) — Data Platform #5
-   (`ktayl-data-platform`, dbt+ingest+Metabase) = the analytical layer feeding BI (§5c) + AI (actuarial +
-   evals). **DECIDED (§2k): self-hosted dbt warehouse** (Postgres/DuckDB/ClickHouse); managed Snowflake/
-   Synapse/Fabric only on a forcing function. *Confirms the 3-layer split: operational ≠ MDM ≠ analytical.*
-29. **Underwriting copilot (Lumera) = ktayl-ai-copilot #19, EVE's twin** (§2i) — underwriting-side copilot
-   (multi-agent on §2g, consuming #12 + #27, RAG-grounded, HITL). *Validates §2g (one-runtime-via-gateway);
-   names **durable agent workflows** (checkpointing/Temporal — agent-side of #24) + **versioned contracts**
-   (GIP). EVE + Lumera = two flagships on one AI platform.*
-30. **MedEx = complex-BI claims module + reserving ladder** (§2i) — specialized complex medical-liability/
-   personal-injury **module inside ktayl-claims** (complements, not a service); reuses the PreClaim state.
-   *Names the **reserving ladder**: FGU dual-value → **MedEx long-tail heads-of-damage** (future-medical/
-   rehab/care/earnings, periodic+discounted, via FIN-03/C#) → actuarial IBNR/ultimate. Reserve ≠ a single number.*
+  integration-platform/MDM/async-first. *(a) **Cumul/accumulation control** is under-named → name it a shared
+  capability (claims + underwriting consume it). (b) Messaging transport = **§2k**: default **NATS
+  self-hosted**, managed Azure Service Bus/Event Hub only if worth the per-op billing. (c) build the
+  claims **C4 integration diagram** as evidence.*
+26. **Claim intake (group-accident) — multi-channel FNOL** (§2i) — portal (CIAM) + mailroom (§2c) + phone
+  converge on **one intake workflow → one PreClaim → BPM-routed claim**. *Make multi-channel-FNOL=one-workflow
+  + the **PreClaim provisional state** explicit; the enterprise's "future automation" (coverage/doc/
+  assignment/transitions) = the ktayl AI-copilot + §2c routing + BPM value prop.*
+27. **Claim preparation (Claims Copilot) = ktayl-ai-copilot flagship (#19)** (§2i) — the 9-step prep pipeline between
+  FNOL intake and the handler; its 5 challenges = the codified AI guardrails (OCR/IDP · integration ·
+  evals · citations+Langfuse · HITL). **DECIDED: the AI flagship use case** (ties platform §2g + copilot
+  §2f + IDP + mailroom §2c + claims). *Agentic + HITL, not chat-on-docs; augment-the-handler, human decides.*
+28. **Data Platform — self-host dbt warehouse, not Snowflake** (§2i) — Data Platform #5
+  (`ktayl-data-platform`, dbt+ingest+Metabase) = the analytical layer feeding BI (§5c) + AI (actuarial +
+  evals). **DECIDED (§2k): self-hosted dbt warehouse** (Postgres/DuckDB/ClickHouse); managed Snowflake/
+  Synapse/Fabric only on a forcing function. *Confirms the 3-layer split: operational ≠ MDM ≠ analytical.*
+29. **Underwriting copilot = ktayl-ai-copilot #19, the Claims Copilot's twin** (§2i) — underwriting-side copilot
+  (multi-agent on §2g, consuming #12 + #27, RAG-grounded, HITL). *Validates §2g (one-runtime-via-gateway);
+  names **durable agent workflows** (checkpointing/Temporal — agent-side of #24) + **versioned contracts**
+  (integration-platform discipline). Claims Copilot + Underwriting Copilot = two flagships on one AI platform.*
+30. **Complex-injury claims module + reserving ladder** (§2i) — specialized complex medical-liability/
+  personal-injury **module inside ktayl-claims** (complements, not a service); reuses the PreClaim state.
+  *Names the **reserving ladder**: ground-up dual-value → **complex-injury long-tail heads-of-damage** (future-medical/
+  rehab/care/earnings, periodic+discounted, via FIN-03/C#) → actuarial IBNR/ultimate. Reserve ≠ a single number.*
 31. **AI-Act-by-design — tier every AI use case at the gate** (§2g) — with many AI systems, **EU AI Act
-   classification is a pre-build GATE**, not bolt-on; controls scale with tier. *ktayl B2B/P&C → mostly
-   **limited-risk**, not Annex-III high-risk (GDPR Art.22 bites harder); **HITL** is the primary mitigation.
-   Per system: system card + eval + lineage + Langfuse traceability, tracked in an **AI use-case register**.*
+  classification is a pre-build GATE**, not bolt-on; controls scale with tier. *ktayl B2B/P&C → mostly
+  **limited-risk**, not Annex-III high-risk (GDPR Art.22 bites harder); **HITL** is the primary mitigation.
+  Per system: system card + eval + lineage + Langfuse traceability, tracked in an **AI use-case register**.*
 32. **AI agent portfolio — 6 missing agents to build** (§2g) — benchmarked vs a 65+-agent catalogue; 5
-   covered (Lumera/EVE/FNOL/claims/Assist). **To build: IT-Help-Desk (#16) · Regulatory-Compliance (#15,
-   rules+AI+HITL) · Billing-Reconciliation (#14) · Data-Q&A text-to-SQL (#5, read-only) · Broker-Helpdesk
-   (#13, a scoped Assist) · Meeting-Summarizer (low-prio).** *RAG-chat ≠ new agent (→ Assist §2f); each
-   agentic one gets system-card + eval + tier before build.*
+  covered (Underwriting Copilot/Claims Copilot/FNOL/claims/Assist). **To build: IT-Help-Desk (#16) · Regulatory-Compliance (#15,
+  rules+AI+HITL) · Billing-Reconciliation (#14) · Data-Q&A text-to-SQL (#5, read-only) · Broker-Helpdesk
+  (#13, a scoped Assist) · Meeting-Summarizer (low-prio).** *RAG-chat ≠ new agent (→ Assist §2f); each
+  agentic one gets system-card + eval + tier before build.*
 33. **Integration-first & automation-first — cohesion over collection** (§2l) — fragmentation = the #1 ops
-   toil; every system is built to **integrate** (API contract + events + MDM) and **automate** a manual
-   handoff **from day one** — never an island. *Mechanisms: GIP/NATS · MDM · SSO/PBAC · modular-monolith ·
-   golden path · one obs pane · BPM+agents. SDD gate: a system that can't say how it integrates + what it
-   automates = re-scope it.*
+  toil; every system is built to **integrate** (API contract + events + MDM) and **automate** a manual
+  handoff **from day one** — never an island. *Mechanisms: the integration platform/NATS · MDM · SSO/PBAC · modular-monolith ·
+  golden path · one obs pane · BPM+agents. SDD gate: a system that can't say how it integrates + what it
+  automates = re-scope it.*
+34. **Model customization — prompt-first, fine-tune on a forcing function** (§2g) — default = best model +
+  prompt + RAG; **fine-tune only** for (1) same-quality-lower-cost (+ distillation) or (2) better edge-case
+  decisions (incl. **abstain**). *Axes: SFT/DPO/RL/continued-pretrain × full/LoRA/QLoRA; proof = held-out
+  eval (regression blocks); training is a metered one-off that must beat the inference saving; HITL + AI-Act tier.*
 
 > First real milestone, everything builds on it: **a shared mailbox reachable securely from Microsoft
-> Graph via a least-privilege Entra app registration.** Get that solid in week 1.
+> Graph via least-privilege Entra app registration.** Get that solid in week 1.
