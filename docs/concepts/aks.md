@@ -38,6 +38,38 @@ cost). *Standard SLA ≠ your app is HA - that's your replicas/PDB/zones.*
 **Interview angle.** *"Free vs Standard AKS?"* → API-server SLA + uptime guarantee, not workload HA.
 Know that the control plane is managed and mostly free; you pay for nodes.
 
+### 1a. What the control plane actually is (components + role)
+
+**What.** The control plane is the cluster's **brain** - the components that hold the desired state
+and continuously reconcile the cluster toward it. Your containers run on **nodes** (the *data plane*);
+the control plane only **decides** what runs where and fixes drift.
+
+| Component | Job |
+|---|---|
+| **kube-apiserver** | the front door - the only thing that reads/writes cluster state; `kubectl`, the kubelets and every controller talk to it |
+| **etcd** | the state store holding every object (desired + current) - the single source of truth |
+| **kube-scheduler** | picks **which node** a new pod lands on (CPU/mem requests, taints/affinity - see §2/§3); it chooses, it doesn't launch |
+| **kube-controller-manager** | the **reconcile loops** (`desired == actual`): Deployment/ReplicaSet/node controllers etc. - "observe → compare → act", which *is* Kubernetes |
+| **cloud-controller-manager** | the Azure bridge - provisions Load Balancers for `Service type=LoadBalancer`, attaches disks for PVCs, registers/removes nodes |
+
+```
+ CONTROL PLANE (managed by Azure - decides)     NODES (your pools §2 - run pods)
+ ├─ apiserver ← kubectl / all components         ├─ kubelet (runs pods, reports to apiserver)
+ ├─ etcd (state)                          ⇄      ├─ kube-proxy / Cilium (pod networking §5)
+ ├─ scheduler (placement)                        └─ containerd + YOUR pods
+ └─ controllers (keep desired = actual)
+```
+
+**Where (AKS specifics).** In AKS these components run on **Azure-managed infrastructure you never SSH
+into** - that's what "managed" means, and why `sku_tier` (§1) only describes *how well Azure runs that
+control plane* (Free = no SLA). You manage only the **node pools** (§2). A brief control-plane outage
+does **not** stop running pods serving traffic - it only blocks *changes* (deploy / scale / self-heal)
+until it recovers.
+
+**Interview angle.** *"Control plane vs nodes?"* → apiserver/etcd/scheduler/controllers **decide**;
+kubelet/kube-proxy/runtime on the nodes **execute**. *"What breaks if the control plane is briefly
+down?"* → not your traffic (pods keep running); you just can't reconcile or change the cluster.
+
 ## 2. Node pools - system vs user, and Spot
 
 **What.** A **system** pool runs critical add-ons (CoreDNS, etc.); **user** pools run your workloads.
