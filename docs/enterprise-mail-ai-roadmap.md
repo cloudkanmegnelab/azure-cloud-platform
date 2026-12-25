@@ -413,42 +413,37 @@ the payout stays a human + Approvals decision.
 seeing only *their* queue in Power Apps. This shows genuine multi-handler routing + delegation +
 role-based views - exactly what an insurer's claims desk looks like.
 
-## 2c-bis. Insurance claims / document back-office - the GaaS monetisation (market-validated)
+## 2c-bis. Insurance claims / document back-office - automate ktayl's own claims desk (internal, not a product)
 
-> Added from the startup-track **unsatisfied-spend discovery pass**: of everything on this roadmap, this
-> is the capability with the strongest *real, already-funded, dissatisfied* spend. It is the **lead
-> monetisable candidate** and it is **GaaS-led** - we run the agent that *does the work*, not another
-> dashboard the handler still has to operate.
+> **Scope: this is built FOR the ktayl organisation's own use (the insurance IS), NOT a product to
+> sell.** It extends the §2c routing into full document-handling automation of *our* claims desk. The
+> two-layer model holds - ktayl-solution is the organisation's information system, not a GaaS we sell to
+> third parties. (A sellable version is a *separate* startup-track question; here the beneficiary is ktayl.)
 
-**The unsatisfied spend (quantified, desk signal).** Manual claims-document handling runs ~**70 min/claim**;
-**labour is ~90% of the $10-40 per-claim cost**; adjusters/underwriters spend **30-40% of their time on
-admin** (data entry + document retrieval); a manual claim takes **4-6 weeks** to extract/validate/route
-vs **24-48h** automated; broker submission intake ~**25 min → ~8 min**; per-claim processing cost drops
-**$45 → $12**; manual entry carries a **3-5% field-error rate**. Brokers / TPAs / insurers **already pay**
-for this today - in headcount and BPO outsourcing - and are dissatisfied with cost, turnaround and errors.
-That is the four-part test (recurring · already-paid · weak incumbent · would-switch) passing.
+**Why we build it - the internal cost it removes.** Industry baselines show how expensive this work is to
+do by hand, which is exactly what ktayl's own claims desk pays in staff time today: manual claims-document
+handling ~**70 min/claim**, **labour ≈ 90% of the per-claim cost**, adjusters/handlers spend **30-40% of
+their time on admin** (data entry + document retrieval), a manual claim takes **4-6 weeks** to extract/
+validate/route vs **24-48h** automated, with a **3-5% field-error rate** on manual entry. For ktayl the
+ROI is **our** handler-hours freed, faster turnaround, and fewer errors - not revenue.
 
-**The wedge - the "$15/hour expert".** A credential (claims adjuster) is the bottleneck. The agent turns a
-generalist operator into expert-grade: ingest → **extract (IDP)** → classify/route (§2c) → draft the
-assessment → **human validates the decision**. We sell the **outcome** (per resolved claim/dossier), not
-seats.
-
-**Market - EU-first, brokers & TPAs (not only carriers).** Shorter sales cycle, acute back-office pain,
-and the *exact* shape of ktayl's own `sinistres@` routing (§2c) and `ktayl-claims` (§2i). GaaS-led: we
-operate the pipeline; the SaaS console is the audit + HITL surface.
+**The wedge - the "$15/hour expert", applied internally.** A credential (claims adjuster) is the
+bottleneck. The agent turns a ktayl **generalist handler into expert-grade**: ingest → **extract (IDP)**
+→ classify/route (§2c) → draft the assessment → **a ktayl handler validates the decision**. It augments
+our staff; it is not sold per-outcome.
 
 **Reuse map - the pieces already exist.** §2c routing + Claim intake FNOL (§2i) + **Claims Copilot (#27)**
-+ Document Intelligence/IDP + the AI-platform gateway (§2g) + NATS/events (§2k). This **productises them
-for an external buyer** instead of only ktayl-internal - the enterprise build *is* the GaaS product.
++ Document Intelligence/IDP + the AI-platform gateway (§2g) + MCP tools (§2g-bis) + NATS/events (§2k).
+This is the **internal assembly** of capabilities already on the roadmap, pointed at ktayl's own claims
+operations.
 
 **Guardrails (unchanged).** Extraction/routing is automated; the **payout stays a human + Approvals
 decision** (§2c). EU-AI-Act: limited-risk + **HITL** (§2g); GDPR data-minimisation; every action cited +
-audited.
+audited; access scoped to the assigned ktayl gestionnaire (PBAC §2j).
 
-**Acceptance (adds to §3).** extraction accuracy on a labelled claims set ≥ target · turnaround beats the
-manual baseline (weeks → hours) · cost/claim beats the BPO baseline · **0** unauthorised cross-claimant
-access. *Validate with 10 broker/TPA interviews (how they work · what it costs · would they pay) before
-industrialising - the numbers above are desk signal, not a sale.*
+**Acceptance (adds to §3).** extraction accuracy on a labelled ktayl claims set ≥ target · turnaround beats
+our manual baseline (weeks → hours) · handler admin-time per claim down vs baseline · **0** unauthorised
+cross-claimant access.
 
 ## 2d. Enterprise intranet (SharePoint) - the digital-workplace front door
 
