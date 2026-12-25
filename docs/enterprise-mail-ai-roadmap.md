@@ -427,10 +427,21 @@ their time on admin** (data entry + document retrieval), a manual claim takes **
 validate/route vs **24-48h** automated, with a **3-5% field-error rate** on manual entry. For ktayl the
 ROI is **our** handler-hours freed, faster turnaround, and fewer errors - not revenue.
 
-**The wedge - the "$15/hour expert", applied internally.** A credential (claims adjuster) is the
-bottleneck. The agent turns a ktayl **generalist handler into expert-grade**: ingest → **extract (IDP)**
-→ classify/route (§2c) → draft the assessment → **a ktayl handler validates the decision**. It augments
-our staff; it is not sold per-outcome.
+**The operating model - the "$15/hour expert" (claims desk).** Framing after Brad Flora's YC thesis *"The
+$15-an-Hour Expert"*: AI does not replace the claims worker - it turns an **ordinary generalist into an
+expert** wherever a **credential is the bottleneck**, and he names **insurance claims** as a prime example
+(alongside benefits, taxes, medical billing, immigration). For ktayl this is a **staffing model, not just
+a tool**: a smart generalist handler, backed by the agent (ingest → **extract (IDP)** → classify/route §2c
+→ draft the assessment), does work that used to require a credentialed adjuster. The **credentialed
+expert's time is reconcentrated** on what only they should do - **validating the decision (HITL), the
+hard / ambiguous / high-value claims, and supervising the agent** - instead of per-claim data entry.
+
+**Effect on the claims desk.** A broader, faster-to-onboard handler pool; the specialist becomes a
+**reviewer / escalation authority**, not the per-claim doer; capacity scales without one-adjuster-per-claim.
+It **augments** ktayl staff - internal, not a product. Guardrails hold: the payout/decision keeps a
+**human + Approvals** sign-off (§2c), AI-Act limited-risk + **HITL** (§2g), and hard cases **always** route
+to the credentialed expert (never LLM-alone). *A credential should gate the judgement, not the paperwork -
+the agent removes the paperwork bottleneck so the expert's scarce judgement goes where it matters.*
 
 **Reuse map - the pieces already exist.** §2c routing + Claim intake FNOL (§2i) + **Claims Copilot (#27)**
 + Document Intelligence/IDP + the AI-platform gateway (§2g) + MCP tools (§2g-bis) + NATS/events (§2k).
