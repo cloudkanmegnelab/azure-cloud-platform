@@ -1,8 +1,8 @@
 """
-ktayl IS — Cohesion (C4 container / technology-topology view).
+ktayl IS - Cohesion (C4 container / technology-topology view).
 
 The committed evidence version of the §2l Mermaid "cohesion diagram": the whole
-insurance IS as ONE integrated graph — every channel + system connects THROUGH the
+insurance IS as ONE integrated graph - every channel + system connects THROUGH the
 integration + identity spine (the integration platform events + MDM + Entra), and AI + BPM automate the
 handoffs. Logical/capability view (not a liveness claim).
 
@@ -59,7 +59,7 @@ def backing(label=""):
   return Edge(color="#888888", style="dashed", penwidth="1.3", label=label, constraint="false")
 
 with Diagram(
-  "ktayl Insurance IS — Cohesion (integration-first, one graph)",
+  "ktayl Insurance IS - Cohesion (integration-first, one graph)",
   filename=str(OUT / "ktayl_is_container"),
   outformat=["png", "svg"],
   show=False,
@@ -68,7 +68,7 @@ with Diagram(
   node_attr=NODE_ATTR,
   edge_attr=EDGE_ATTR,
 ):
-  with Cluster("Channels — one front door each"):
+  with Cluster("Channels - one front door each"):
     mailroom = Users("Mailroom §2c\nFNOL / correspondence")
     portal = Client("Customer portal\nCIAM §2j")
     broker = Client("Broker portal #13")
@@ -82,7 +82,7 @@ with Diagram(
     entra = ActiveDirectory("Entra SSO · IGA · PBAC")
     bpm = Blank("BPM / workflow #24")
 
-  with Cluster("ktayl-core — insurance LOB backbone (modular monolith)"):
+  with Cluster("ktayl-core - insurance LOB backbone (modular monolith)"):
     policy = Spring("Policy")
     billing = Spring("Billing")
     underwriting = Python("Underwriting #12")
@@ -96,7 +96,7 @@ with Diagram(
     glpi = Storage("GLPI ITSM #16")
     data = Postgresql("Data Platform #5\ndbt warehouse")
 
-  with Cluster("AI platform §2g — augments, HITL"):
+  with Cluster("AI platform §2g - augments, HITL"):
     eve = Python("Claims Copilot")
     lumera = Python("Underwriting Copilot")
     agents = Python("Agents:\ncompliance · recon · helpdesk")
