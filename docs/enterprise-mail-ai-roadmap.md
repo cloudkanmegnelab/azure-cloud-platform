@@ -1660,7 +1660,9 @@ flowchart TB
 `diagrams` + Graphviz), source at `docs/diagrams/ktayl_is_container.py`, regenerable. Solid blue =
 principal flow · dashed orange = async business event (NATS) · dashed grey = backing dependency.
 
-![ktayl IS cohesion — C4 container view](/img/architecture/ktayl_is_container.svg)
+[![ktayl IS cohesion — C4 container view](/img/architecture/ktayl_is_container.svg)](/img/architecture/ktayl_is_container.svg)
+
+**↗ Open full-size:** [SVG (vector, zoomable)](/img/architecture/ktayl_is_container.svg) · [PNG](/img/architecture/ktayl_is_container.png) — *(the poster is detailed; click to open it standalone and zoom).*
 
 > The **Mermaid** above is the in-page capability map; **this poster** is the committed
 > `evidence-and-proof.md` system-design artifact (rebuild: `cd docs/diagrams && python ktayl_is_container.py
