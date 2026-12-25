@@ -942,6 +942,45 @@ pairs → SFT the student → eval both on new invoices with verified values.
 eval** (a regression is a blocker), traceable in Langfuse, and tiered by the AI-Act gate like any model
 change. **Default to prompt+RAG; fine-tune on a forcing function; prove it on unseen data.**
 
+### 2g-bis. MCP - the governed tool & data layer for every agent (`ktayl-mcp`)
+
+**The problem it solves (N×M → N+M).** The roadmap has many agents (Claims Copilot #27, Underwriting
+Copilot #29, ktayl Assist §2f, the 6 to-build agents §32) and many systems (ktayl-core modules, claims,
+policy, Odoo, data platform, SharePoint/Graph, the integration platform §2i). Wiring each agent to each
+system by hand is the exact **N×M fragmentation** §2l warns against. **MCP (Model Context Protocol)** is
+the standard that makes it **N+M**: each system exposes **one MCP server** (tools + resources + prompts),
+and every agent speaks one protocol to all of them. It is the **AI-agent twin of the integration
+platform** (§2i): ktayl-integration carries system↔system events/APIs; **ktayl-mcp** carries
+system→agent capabilities.
+
+**Why it will be highly needed (not optional).** As agent count grows, MCP becomes the paved road for
+tool/data access - without it every agent re-implements auth, pagination, schemas and guardrails per
+system, and you rebuild a distributed monolith of glue. With it, a new agent gets ktayl's capabilities
+"for free", and a system upgrade is one MCP server change, not N agent changes.
+
+**What `ktayl-mcp` provides (mapped to the stack).**
+
+| Concern | How |
+|---|---|
+| **Servers** | one MCP server per domain/system - `claims`, `policy`, `mdm`, `data-platform` (text-to-SQL, read-only §32), `docs/SharePoint`, `integration` - exposing scoped **tools** (actions) + **resources** (read) + **prompts** |
+| **Auth & identity** | the agent calls with an **Entra**-issued token; the MCP server enforces **PBAC** (§2j) + per-tool scopes - the agent never gets broader access than the user/service it acts for |
+| **Security trimming** | resources are **permission-trimmed** by Entra group (the same non-negotiable as ktayl Assist §2f) - an agent only ever sees what its caller may see |
+| **Governance** | every tool call **audited + traced in Langfuse** (§2g), rate-limited + cost-metered via the gateway; destructive tools gated by **HITL/Approvals** (never auto-payout, §2c) |
+| **Discovery** | MCP servers registered in **Backstage** (the integration platform catalog §2i) so an agent/author finds the right capability |
+| **Transport** | internal (Streamable HTTP) on AKS; the same servers are what ktayl Assist / Copilots / Claude-Code-style tools consume |
+
+**Build discipline (need-first, same as everything else).** Start by extracting MCP tools from the
+**first two agents that share a system** (Claims Copilot + the mailroom §2c both need claims/policy) -
+WET until the 3rd consumer, then make it a shared `ktayl-mcp` server. **Reuse, do not rebuild**: wrap the
+existing ktayl-core/integration APIs as MCP tools; do not write new business logic in the MCP layer (it is
+a *protocol adapter + policy gate*, not a service). Boundary (RI-05): reusable capability → the MCP
+platform; business-specific logic → the domain.
+
+**Decision (→ ADR).** **Adopt MCP as the agent↔system standard**; `ktayl-mcp` is a thin protocol+policy
+layer over existing APIs, auth via Entra + PBAC, trimmed + audited. Externalise a shared MCP gateway only
+on the forcing function of **≥2 agents sharing ≥2 servers** (else in-repo tools). Ties §2f (Assist) · §2g
+(AI platform) · §2i (integration/MDM) · §2j (PBAC) · §2l (cohesion) · §32 (agent portfolio).
+
 ## 2h. ktayl VM Platform - governed VM infrastructure (the IaaS paved road)
 
 **Reference model:** enterprises run a **VM platform** that provisions, manages and operates virtual
