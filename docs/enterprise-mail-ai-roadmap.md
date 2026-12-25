@@ -1837,6 +1837,15 @@ Power BI and the all-staff Streamlit at it. Capture as an ADR
 Apps** (free under this plan) · broad/ML/portfolio dashboards from **Streamlit** - **never** from an
 embedded Pro report.
 
+**Mac constraint (the builder runs a MacBook Air / Apple Silicon):** **Power BI Desktop is Windows-only** -
+no native macOS build. So **default daily BI = the cross-platform Metabase + Streamlit** (both run natively
+on the Mac, free, no VM). Use **Power BI Desktop only when the skill/role specifically needs it**, via a
+**Windows 11 ARM VM** (VMware Fusion free / UTM free / Parallels paid, Desktop runs under x64 emulation) or
+an **ephemeral Azure Windows VM over RDP** (on-brand with the §2h VM platform; deallocate when idle).
+Power BI **Service** (browser) covers viewing + light edits. *(Boot Camp is not an option on Apple Silicon.)*
+This reinforces §5c: Power BI being Windows-bound is one more reason the cross-platform Metabase/Streamlit
+layer is the sensible default, Power BI the analyst-tool-when-needed.
+
 ---
 
 ## 6. Certifications this project earns toward
