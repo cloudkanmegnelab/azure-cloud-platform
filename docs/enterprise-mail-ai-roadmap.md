@@ -124,12 +124,12 @@ flowchart TB
 
   subgraph MB[Insurance shared mailboxes]
     direction LR
-    M1[claims@]
-    M2[submissions@]
-    M3[complaints@]
-    M4[dpo@]
-    M5[broker@]
-    M6[renewals@]
+    M1["claims@"]
+    M2["submissions@"]
+    M3["complaints@"]
+    M4["dpo@"]
+    M5["broker@"]
+    M6["renewals@"]
   end
 
   GRAPH["Microsoft Graph API<br/>delegated → app-only · access-policy-scoped"]
