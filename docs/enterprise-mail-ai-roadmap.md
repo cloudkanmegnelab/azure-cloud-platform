@@ -1266,6 +1266,18 @@ cost-floor** → fits the thesis; its integration strength is the stated forcing
 > (low prio, M365-native option). Each is AI-Act-tiered + eval'd before build (§2g); a RAG-chat use case is a
 > scoped **ktayl Assist §2f**, not a new agent.
 
+### P1 quick-read — the "first to build" of each domain
+
+The keystone (P1) epic per domain, at a glance:
+**RC-01** GDPR Art.30 · **RC-02** AML/KYC · **DST-01** distribution portal · **FIN-01** premium billing ·
+**RI-01** treaties · **RE-01** site survey · **IP-01** master/local policy · **INT-01** API gateway ·
+**MDM** thin-slice resolver (resolve a submission's entities → golden IDs) · **AI-copilot** underwriting v1.
+
+> **Next step (your call):** either **write the extraction ADR** first (which domains become services, why
+> — the 6-reason test — and the 4 integration contracts), **or** build **ktayl-integration (Go) — INT-01**
+> as the first extracted service (it's already legitimately independent). Most other P1s are **ktayl-core
+> modules**, not new repos (modular-monolith-first).
+
 ### ktayl-integration = the integration platform, composed not bought
 
 `ktayl-integration` (#25) is not just runtime plumbing — it's the **integration *platform***: a shared,
